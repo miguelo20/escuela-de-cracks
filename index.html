@@ -503,8 +503,8 @@ function leg(L,skin,shorts,sock,band,bootC){
  return ln(H,L.knee,skin,16)+ln(H,P(H,L.knee,.58),shorts,21)+ln(L.knee,L.foot,skin,13)+ln(P(L.knee,L.foot,.38),L.foot,sock,13.5)+ln(P(L.knee,L.foot,.40),P(L.knee,L.foot,.47),band,13.5,'','butt')+bootSide(L.foot,tp,bootC,'#ffd23f');
 }
 function arm(sh,el,hd,skin,jersey){return ln(sh,el,skin,9)+ln(sh,P(sh,el,.55),jersey,12)+ln(el,hd,skin,8)+`<circle cx="${f1(hd[0])}" cy="${f1(hd[1])}" r="4.6" fill="${skin}"/>`}
-function kid(near,toe,u,look,num,farLeg){
- const kit=look.kit,color=kit.body,sway=Math.sin(u*Math.PI*2)*3,far=farLeg||ik(124,G-4),dark='color-mix(in srgb,'+color+' 72%,#000)',sdark='color-mix(in srgb,'+kit.shorts+' 75%,#000)';
+function kid(near,toe,u,look,num,farLeg,swing){
+ const kit=look.kit,color=kit.body,sway=Math.sin(u*Math.PI*2)*(swing||3),far=farLeg||ik(124,G-4),dark='color-mix(in srgb,'+color+' 72%,#000)',sdark='color-mix(in srgb,'+kit.shorts+' 75%,#000)';
  const pat=kit.pat==='sash'?`<g clip-path="url(#cTorso)"><polygon points="154,92 140,86 106,150 114,166" fill="${kit.band}"/></g>`:kit.pat==='stripe'?`<g clip-path="url(#cTorso)"><rect x="121" y="80" width="2.5" height="90" fill="#fff"/><rect x="123.5" y="80" width="11" height="90" fill="${kit.band}"/><rect x="134.5" y="80" width="2.5" height="90" fill="#fff"/></g>`:'';
  const farL={...far,toe:0},nearL={...near,toe};
  const hc=[SH[0]+3,SH[1]-25];
@@ -1081,9 +1081,14 @@ function result(){
 const rotP=(p,c,deg)=>{const a=deg*Math.PI/180,x=p[0]-c[0],y=p[1]-c[1];return[c[0]+x*Math.cos(a)-y*Math.sin(a),c[1]+x*Math.sin(a)+y*Math.cos(a)]};
 const frac=x=>x-Math.floor(x);
 const EX={
- carrera:{name:'Carrera en el lugar',tip:'Rodillas suaves y brazos que acompañan.',dur:650,pose:u=>{const f=u*Math.PI*2,s=Math.sin(f),c=Math.cos(f);return{dy:-Math.abs(Math.sin(2*f))*3,n:[132+16*s,240-Math.max(0,c)*28],f:[126-16*s,240-Math.max(0,-c)*28]}}},
+ carrera:{name:'Carrera en el lugar',tip:'Rodillas arriba, brazos que acompañan y cuerpo un poquito adelante.',dur:620,pose:u=>{const f=u*Math.PI*2,a=Math.max(0,Math.cos(f)),b=Math.max(0,-Math.cos(f)),dy=-7*Math.abs(Math.sin(f));
+  return{dy,rot:7,swing:13,n:[134+20*a,240-42*a],f:[126+18*b,240-40*b]}}},
  skipping:{name:'Skipping',tip:'Rodillas bien arriba, hasta la cintura.',dur:850,pose:u=>{const f=u*Math.PI*2,a=Math.max(0,Math.sin(f)),b=Math.max(0,-Math.sin(f));return{dy:-3*(a+b),n:[132+30*a,240-46*a],f:[126+28*b,240-44*b]}}},
  piesrap:{name:'Pies rápidos',tip:'Pasitos cortitos y rapidísimos, en puntas de pie.',dur:340,pose:u=>{const f=u*Math.PI*2,s=Math.sin(f);return{dy:-2,n:[133+3*s,240-Math.max(0,s)*12],f:[125-3*s,240-Math.max(0,-s)*12],toe:-20}}},
+ arranque:{name:'Arranque y freno',tip:'Tres pasos rápidos para adelante, frená en seco con las piernas abiertas y volvé despacito.',dur:2600,pose:u=>{
+  if(u<.4){const k=u/.4,dx=-34+68*k,q=EX.carrera.pose(frac(k*2.5));return{...q,dx,n:[q.n[0]+dx,q.n[1]],f:[q.f[0]+dx,q.f[1]],rot:12}}
+  if(u<.6){const k=smooth(Math.min(1,(u-.4)/.08)),dx=34;return{dx,dy:10*k,rot:-8*k,swing:3,n:[dx+134+22*k,240],f:[dx+126-16*k,240]}}
+  const k=(u-.6)/.4,dx=34-68*smooth(k),q=EX.piesrap.pose(frac(k*4));return{...q,dx,n:[q.n[0]+dx,q.n[1]],f:[q.f[0]+dx,q.f[1]]}}},
  talones:{name:'Taco a la cola',tip:'Llevá el taco hasta la cola, un pie y el otro.',dur:800,pose:u=>{const f=u*Math.PI*2,a=Math.max(0,Math.sin(f)),b=Math.max(0,-Math.sin(f));return{dy:-2*(a+b),n:[132-32*a,240-68*a],f:[126-30*b,240-66*b]}}},
  linea:{name:'Saltá la línea',line:true,tip:'Pies juntos, adelante y atrás de la línea. Livianito.',dur:1100,pose:u=>{const k=frac(u*2),dir=u<.5?1:-1,dx=dir*(-18+36*smooth(k)),dy=-Math.sin(Math.PI*k)*24,t=8*Math.sin(Math.PI*k);return{dx,dy,n:[136+dx,240+dy-t],f:[124+dx,240+dy-t]}}},
  canguro:{name:'Canguro',tip:'Flexioná y saltá con los dos pies. Caé suave, doblando las rodillas.',dur:1500,pose:u=>{let dy;if(u<.3)dy=14*smooth(u/.3);else if(u<.75){const q=(u-.3)/.45;dy=14*(1-q)-40*Math.sin(Math.PI*q)}else dy=10*Math.sin(Math.PI*(u-.75)/.25);const fy=240+Math.min(0,dy);return{dy,n:[136,fy],f:[124,fy]}}},
@@ -1094,7 +1099,7 @@ const EX={
  estatua:{name:'Estatua',game:'statue',tip:'Corré en el lugar. Cuando escuches ¡estatua!, quedate quieto.',dur:650,pose:u=>EX.carrera.pose(u)}
 };
 const CIRCUITS=[
- {id:'pies',name:'Pies rápidos',sub:'Agilidad para llegar primero',color:'#16b8e6',dark:'#0b86ab',ex:['carrera','skipping','piesrap','talones','linea','reaccion']},
+ {id:'pies',name:'Pies rápidos',sub:'Agilidad para llegar primero',color:'#16b8e6',dark:'#0b86ab',ex:['arranque','skipping','piesrap','talones','linea','reaccion']},
  {id:'equilibrio',name:'Equilibrio y reflejos',sub:'Firme en un pie y rápido de cabeza',color:'#9b5cff',dark:'#6a35c9',ex:['flamenco','unpie','avion','canguro','estatua','reaccion']}];
 const WORK=30000,REST=15000;
 function drillFg(ex,u,look,num,st){
@@ -1104,7 +1109,7 @@ function drillFg(ex,u,look,num,st){
  const air=Math.max(0,-dy);
  return`<ellipse cx="${f1(128+dx)}" cy="${G+2}" rx="${f1(30-air/3)}" ry="4.5" fill="rgba(0,0,0,${f1(.28-air/250)})"/>`
   +(ex.line?`<rect x="126" y="${G-1}" width="6" height="7" rx="2" fill="#fff" opacity=".9"/><rect x="60" y="${G+1}" width="140" height="3" fill="#fff" opacity=".8"/>`:'')
-  +`<g transform="translate(${f1(dx)} ${f1(dy)})${rot?` rotate(${f1(rot)} ${H[0]} ${H[1]})`:''}">${kid(near,q.toe||0,u,look,num,far)}</g>`;
+  +`<g transform="translate(${f1(dx)} ${f1(dy)})${rot?` rotate(${f1(rot)} ${H[0]} ${H[1]})`:''}">${kid(near,q.toe||0,u,look,num,far,q.swing)}</g>`;
 }
 const DRILL_BOX='30 40 220 262';
 function drillThumb(id,look,num){const ex=EX[id];return`<svg viewBox="${DRILL_BOX}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS}${SIDE_BGS[look.stad]}${drillFg(ex,.25,look,num,{rx:0})}${VIG}</svg>`}
@@ -1167,18 +1172,18 @@ const GAMES=[
  {id:'color',name:'Tocá el color',sub:'Reacción: mirá y tocá rápido',color:'#ff4d6d',dark:'#c4234a',icon:'<circle cx="30" cy="30" r="13" fill="#ff4d3a"/><circle cx="70" cy="30" r="13" fill="#2f7bff"/><circle cx="30" cy="70" r="13" fill="#ffd23f"/><circle cx="70" cy="70" r="13" fill="#12b76a"/>'},
  {id:'pase',name:'Encontrá el pase',sub:'Visión: ¿quién está libre?',color:'#2f7bff',dark:'#1d55c2',icon:'<rect x="8" y="8" width="84" height="84" rx="10" fill="#2b8a4c"/><path d="M50 78 L74 30" stroke="#ffd23f" stroke-width="5" stroke-dasharray="7 6"/><circle cx="50" cy="78" r="9" fill="#fff"/><circle cx="74" cy="28" r="9" fill="#fff"/><circle cx="30" cy="36" r="9" fill="#222"/><circle cx="56" cy="50" r="9" fill="#222" opacity=".0"/>'},
  {id:'jugada',name:'Acordate la jugada',sub:'Memoria: repetí el recorrido',color:'#ff8a1f',dark:'#c25e00',icon:'<rect x="8" y="8" width="84" height="84" rx="10" fill="#2b8a4c"/><g fill="rgba(255,255,255,.35)"><rect x="14" y="14" width="22" height="22" rx="4"/><rect x="39" y="14" width="22" height="22" rx="4"/><rect x="64" y="39" width="22" height="22" rx="4"/><rect x="14" y="64" width="22" height="22" rx="4"/></g><rect x="39" y="39" width="22" height="22" rx="4" fill="#ffd23f"/><rect x="64" y="64" width="22" height="22" rx="4" fill="#ffd23f"/>'}];
-const GT=45000;let gTimers=[];const gClear=()=>{gTimers.forEach(t=>{clearInterval(t);clearTimeout(t)});gTimers=[]};
+const GT=45000,GTIME={color:15000};let gTimers=[];const gClear=()=>{gTimers.forEach(t=>{clearInterval(t);clearTimeout(t)});gTimers=[]};
 function gamesHTML(p){const g=p.games||{};
  return`<section class="xsec"><div class="zhead"><span class="zbadge" style="--zc:#ff4d6d;--zd:#c4234a">Cabeza de crack</span><p>Juegos cortitos para la vista y la cabeza, como entrenan los profesionales.</p></div>
- <div class="ctiles">${GAMES.map(G=>`<button class="ctile" data-g="${G.id}" style="--zc:${G.color};--zd:${G.dark}"><svg viewBox="0 0 100 100" aria-hidden="true" style="background:#f3f6f4">${G.icon}</svg><span class="ct-tx"><b>${esc(G.name)}</b><small>${esc(G.sub)}</small><small>${G.id==='jugada'?'Hasta que te equivoques':'45 segundos'}${g[G.id]?` · Récord ${g[G.id]}`:''}</small></span><span class="ct-go">${ic('next')}</span></button>`).join('')}</div></section>`}
+ <div class="ctiles">${GAMES.map(G=>`<button class="ctile" data-g="${G.id}" style="--zc:${G.color};--zd:${G.dark}"><svg viewBox="0 0 100 100" aria-hidden="true" style="background:#f3f6f4">${G.icon}</svg><span class="ct-tx"><b>${esc(G.name)}</b><small>${esc(G.sub)}</small><small>${G.id==='jugada'?'Hasta que te equivoques':(GTIME[G.id]||GT)/1000+' segundos'}${g[G.id==='color'?'color15':G.id]?` · Récord ${g[G.id==='color'?'color15':G.id]}`:''}</small></span><span class="ct-go">${ic('next')}</span></button>`).join('')}</div></section>`}
 function game(){
  const p=player(),G=GAMES.find(g=>g.id===V.gid);gClear();
- app.innerHTML=`<div class="top">${backBtn('back','Salir')}<h1 style="font-size:clamp(38px,6vw,60px)">${esc(G.name)}</h1><span class="sp"></span><span class="gscore card"><small>Puntos</small><b class="disp" id="gpts">0</b></span><span class="gscore card"><small id="gtl">Tiempo</small><b class="disp" id="gtime">${G.id==='jugada'?'1':'45'}</b></span></div>
+ app.innerHTML=`<div class="top">${backBtn('back','Salir')}<h1 style="font-size:clamp(38px,6vw,60px)">${esc(G.name)}</h1><span class="sp"></span><span class="gscore card"><small>Puntos</small><b class="disp" id="gpts">0</b></span><span class="gscore card"><small id="gtl">Tiempo</small><b class="disp" id="gtime">${G.id==='jugada'?'1':(GTIME[G.id]||GT)/1000}</b></span></div>
  <div class="card gboard" id="gb"></div>`;
  $('back').onclick=()=>{gClear();go('map')};
- const best=(p.games||{})[G.id]||0;let pts=0;
+ const GK=G.id==='color'?'color15':G.id,best=(p.games||{})[GK]||0;let pts=0;
  const setPts=v=>{pts=v;$('gpts').textContent=v};
- const end=(extra='')=>{gClear();p.games=p.games||{};const rec=pts>(p.games[G.id]||0);if(rec)p.games[G.id]=pts;save();if(rec&&pts>0){cheer();confetti()}
+ const end=(extra='')=>{gClear();p.games=p.games||{};const rec=pts>(p.games[GK]||0);if(rec)p.games[GK]=pts;save();if(rec&&pts>0){cheer();confetti()}
   coach(rec&&pts>0?`¡Récord nuevo! ${pts} puntos.`:`${pts} puntos. ¡Otra vez y lo superás!`,300);
   showModal(`<h2>${rec&&pts>0?'¡Récord nuevo!':'¡Terminó!'}</h2><p class="disp" style="font-size:96px;color:var(--blue);margin:6px 0">${pts}</p><p style="font-size:19px">${extra}${rec||!best?'':`Tu récord: ${best}.`}</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn white" id="mAgain">Otra vez</button><button class="btn" id="mOk">Listo</button></div>`,()=>go('map'));$('mAgain').onclick=()=>{closeModal();render()}};
  const countdown=start=>{const b=$('gb');let n=3;b.innerHTML=`<div class="gcount" id="gc">3</div><p class="muted center" style="font-size:20px">${G.id==='color'?'Tocá el color que aparece. Si sale una palabra, ¡tocá el color de la letra, no lo que dice!':G.id==='pase'?'Tu jugador tiene la pelota. Tocá al compañero que está libre: que ningún rival corte la línea del pase.':'Mirá el recorrido de la pelota y después repetilo tocando los cuadros.'}</p>`;
@@ -1188,13 +1193,13 @@ function game(){
  if(G.id==='color'){
   const COLS=[['rojo','#ff4d3a'],['azul','#2f7bff'],['amarillo','#f5c400'],['verde','#12b76a']];
   let ans=-1,lock=false,order=[0,1,2,3];
-  const round=()=>{const crack=pts>=8;if(pts>=4)order=order.sort(()=>Math.random()-.5);ans=Math.floor(Math.random()*4);
+  const round=()=>{const crack=pts>=6;if(pts>=3)order=order.sort(()=>Math.random()-.5);ans=Math.floor(Math.random()*4);
    const b=$('gb');let cue;
    if(crack&&Math.random()<.7){let w;do{w=Math.floor(Math.random()*4)}while(w===ans);cue=`<div class="gword" style="color:${COLS[ans][1]}">${COLS[w][0].toUpperCase()}</div>`}
    else cue=`<div class="gdot" style="background:${COLS[ans][1]}"></div>`;
    b.innerHTML=`<div class="gcue">${cue}${crack?'<small>Modo crack: ¡el color de la letra!</small>':''}</div><div class="gpads">${order.map(i=>`<button class="gpad" data-i="${i}" style="--pc:${COLS[i][1]}" aria-label="${COLS[i][0]}"></button>`).join('')}</div>`;
    b.querySelectorAll('.gpad').forEach(x=>x.onclick=()=>{if(lock)return;if(+x.dataset.i===ans){beep(1040,.08);setPts(pts+1);round()}else{lock=true;beep(220,.25);x.classList.add('bad');b.classList.add('shake');setTimeout(()=>{lock=false;b.classList.remove('shake');round()},600)}})};
-  countdown(()=>{round();clock(GT,()=>end())});
+  countdown(()=>{round();clock(GTIME.color,()=>end())});
  }
  /* --- Encontrá el pase: visión y decisión --- */
  if(G.id==='pase'){
@@ -1256,7 +1261,7 @@ const hot=window.claude?.hot;
 const boot=d=>{if(d&&d.pid&&S.players.some(p=>p.id===d.pid)){V.pid=d.pid;if(d.tid&&TRICKS.some(t=>t.id===d.tid))V.tid=d.tid;V.view=['map','trick'].includes(d.view)?d.view:'map';if(V.view==='trick'&&!V.tid)V.view='map'}render()};
 hot?.snapshot?.(()=>({view:V.view,pid:V.pid,tid:V.tid}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={TRICKS,detectHits,summarize,frame,V,S,go};
+window.__T={TRICKS,detectHits,summarize,frame,V,S,go};window.__DR=(u,id="carrera")=>DEFS+SIDE_BGS.barrio+drillFg(EX[id],u,lookOf(S.players[0]),"10",{rx:0});
 }
 </script>
 </body>
