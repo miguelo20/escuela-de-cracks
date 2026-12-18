@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escuelita Crack</title>
-<meta name="claude:search" content="Escuelita Crack: app para tablet, con estilo de videojuego de fútbol, que enseña a chicos trucos con la pelota en un camino de tres niveles. Cada chico tiene su carta de jugador con puntaje que sube, mira el truco animado paso a paso en un estadio, entrena con un temporizador lejos de la pantalla y graba un intento que la app analiza en el dispositivo contando los toques por el sonido. Tiene desafíos por estrellas, objetivos diarios y racha de días. Parecido a una escuelita de fútbol freestyle o dominadas.">
+<title>Escuela de Cracks</title>
+<meta name="claude:search" content="Escuela de Cracks: app para tablet, con estilo de videojuego de fútbol, que enseña a chicos trucos con la pelota en un camino de tres niveles. Cada chico tiene su carta de jugador con puntaje que sube, mira el truco animado paso a paso en un estadio, entrena con un temporizador lejos de la pantalla y graba un intento que la app analiza en el dispositivo contando los toques por el sonido. Tiene desafíos por estrellas, objetivos diarios y racha de días. Parecido a una escuelita de fútbol freestyle o dominadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -255,6 +255,7 @@ details.more summary{cursor:pointer;font-size:18px;color:var(--soft);min-height:
 .opt.on{border-color:var(--yel);background:#fff8dc;box-shadow:0 6px 0 var(--yelD)}
 .opt:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
 .pboot{width:min(100%,140px);height:auto;aspect-ratio:46/28;filter:drop-shadow(0 4px 5px rgba(0,0,0,.2))}
+.vlist{display:grid;gap:10px;margin-top:12px}.vopt{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:18px;background:#f1f6f3;border:4px solid transparent;min-height:48px}.vopt.on{border-color:var(--yel);background:#fff8dc}.vopt svg{width:28px;height:28px;flex:none}.vopt b{display:block;font-size:17px}.vopt small{color:var(--soft)}
 .pshirt{width:min(100%,130px);height:auto;aspect-ratio:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
 .pstad{width:100%;aspect-ratio:4/3;border-radius:16px;display:block}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -265,7 +266,7 @@ details.more summary{cursor:pointer;font-size:18px;color:var(--soft);min-height:
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-<main id="app"><h1>Escuelita Crack</h1></main>
+<main id="app"><h1>Escuela de Cracks</h1></main>
 <div id="modal"></div>
 
 <script>
@@ -620,10 +621,12 @@ let tts=null;
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}})();
 /* la mejor voz en español que tenga la tablet: primero latinoamericana, y las de mejor calidad (Google, neural, en línea) */
 let bestVoice=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^es\b|^es[-_]/i.test(v.lang));if(!vs.length)return;
+const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^es\b|^es[-_]/i.test(v.lang))}catch(e){return[]}};
+function pickVoice(){try{const vs=esVoices();if(!vs.length)return;
+ const want=S&&S.voiceName&&vs.find(v=>v.name===S.voiceName);if(want){bestVoice=want;return}
  const sc=v=>{const l=v.lang.toLowerCase().replace('_','-'),n=v.name.toLowerCase();let k=0;
   if(l==='es-ar')k+=6;else if(['es-419','es-us','es-mx','es-uy','es-cl','es-co'].includes(l))k+=5;else if(l==='es-es')k+=1;else k+=3;
-  if(/google|natural|neural|online|premium|enhanced|mejorad/.test(n))k+=3;if(v.localService===false)k+=1;if(/compact|eloquence|espeak/.test(n))k-=3;return k};
+  if(/google|natural|neural|online|premium|enhanced|mejorad/.test(n))k+=3;if(v.localService===false)k+=1;if(/compact|eloquence|espeak/.test(n))k-=3;if(/male|hombre|masculin|diego|jorge|pablo|enrique|carlos|juan|alvaro|álvaro|raul|raúl|tomas|tomás|andres|andrés|lucas|miguel|antonio|jaime/.test(n)&&!/female/.test(n))k+=2;return k};
  bestVoice=vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
 /* lee de a una frase: pausas naturales y evita que algunos Android corten los textos largos */
@@ -632,7 +635,7 @@ async function speak(text){
  if(tts){try{await tts.speak(text,{language:'es'});return}catch(e){try{await tts.speak(text);return}catch(e2){}}}
  try{const sy=window.speechSynthesis;sy.cancel();if(!bestVoice)pickVoice();
   const parts=text.replace(/\s+/g,' ').match(/[^.!?¡¿]*[¡¿]?[^.!?]*[.!?]+|[^.!?]+$/g)||[text];
-  parts.map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=new SpeechSynthesisUtterance(x);if(bestVoice){m.voice=bestVoice;m.lang=bestVoice.lang}else m.lang='es-AR';m.rate=1;m.pitch=1.08;sy.speak(m)})}
+  parts.map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=new SpeechSynthesisUtterance(x);if(bestVoice){m.voice=bestVoice;m.lang=bestVoice.lang}else m.lang='es-AR';m.rate=1.03;m.pitch=.92;sy.speak(m)})}
  catch(e){toast('No pude leer en voz alta en esta tablet.')}
 }
 /* el DT: habla solo si la voz está prendida para ese jugador */
@@ -869,12 +872,20 @@ function trickView(){
  if(!(p.seen||(p.seen={}))[t.id]){p.seen[t.id]=1;save();setTimeout(()=>{if(V.view==='trick'&&V.tid===t.id&&voiceOn())speak(t.name+'. '+t.steps.map((s,i)=>`Paso ${i+1}: ${s}`).join(' '))},500)}
 }
 
+function voicePicker(){const box=$('voxl');if(!box)return;const vs=esVoices();
+ if(tts){box.innerHTML='<p class="muted">Acá la voz la pone Claude. En la app instalada vas a poder elegirla.</p>';return}
+ if(!vs.length){box.innerHTML='<p class="muted">Esta tablet no tiene voces en español todavía.</p>';return}
+ const cur=bestVoice&&bestVoice.name;
+ box.innerHTML=vs.slice(0,10).map((v,i)=>`<button class="vopt ${v.name===cur?'on':''}" data-vi="${i}">${ic('sound')}<span><b>${esc(v.name.replace(/^(Google|Microsoft)\s*/,'').slice(0,40))}</b><small>${esc(v.lang)}</small></span></button>`).join('')+`<p class="muted" style="margin-top:10px">Tocá una para escucharla. ${vs.length<2?'Esta tablet tiene una sola voz en español. ':''}Para más voces: Ajustes de Android → Salida de texto a voz → Google → Instalar datos de voz → Español.</p>`;
+ box.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.vi];S.voiceName=v.name;save();bestVoice=v;voicePicker();speak(pick(['¡Vamos, a la cancha! Acá está tu DT.','¡Esa! Tocala, pasala y metele.','¡Bien ahí, crack! Seguimos.']))});}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{if(V.view==='locker')voicePicker()})}catch(e){}
 function locker(){
  const p=player(),L=lookOf(p),demo=TRICKS.find(t=>t.id==='dominadas');
  app.innerHTML=`<div class="top">${backBtn('back','Volver')}<h1 style="font-size:clamp(40px,7vw,64px)">Vestuario</h1></div>
  <section class="card jersey" style="--c1:${L.kit.card[0]};--c2:${L.kit.card[1]};--c3:${L.kit.card[2]}">${shirt(L.kit,p.num??'','jshirt')}<div class="jf"><label>Nombre<input id="lnm" maxlength="12" value="${esc(p.name)}"></label><label>Número<input id="lnu" inputmode="numeric" maxlength="2" value="${esc(p.num??'')}"></label><small>Tocá para cambiarlos</small></div></section>
  <section class="card" style="margin-top:20px"><h2>Tu camiseta</h2><div class="pick">${Object.values(KITS).map(k=>`<button class="opt ${L.kit.k===k.k?'on':''}" data-kit="${k.k}" aria-pressed="${L.kit.k===k.k}">${shirt(k,p.num??'','pshirt')}<span>${k.name}</span></button>`).join('')}</div></section>
  <section class="card" style="margin-top:20px"><h2>Tus botines</h2><div class="pick">${Object.values(BOOTS).map(bt=>`<button class="opt ${L.kit.boot.k===bt.k?'on':''}" data-boot="${bt.k}" aria-pressed="${L.kit.boot.k===bt.k}"><svg class="pboot" viewBox="-4 2 46 28" aria-hidden="true">${bootSide([12,14],[27,14],bt.body,bt.lace)}</svg><span>${bt.name}</span></button>`).join('')}</div></section>
+ <section class="card" style="margin-top:20px" id="voxc"><h2>Voz del DT</h2><div id="voxl" class="vlist"></div></section>
  <section class="card" style="margin-top:20px"><h2>Tu cancha</h2><div class="pick">${Object.keys(STADS).map(sk=>`<button class="opt ${L.stad===sk?'on':''}" data-stad="${sk}" aria-pressed="${L.stad===sk}"><svg class="pstad" viewBox="${boxFor(demo)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${frame(demo,thumbU(demo),{kit:L.kit,stad:sk},p.num)}</svg><span>${STADS[sk].name}</span></button>`).join('')}</div></section>
  <button class="btn big" id="ready" style="margin-top:22px">${ic('check')} ¡Listo!</button>
  <p class="center" style="color:#fff;margin-top:12px;font-size:15px">Camisetas con los colores de cada equipo, sin escudos.</p>
@@ -886,6 +897,7 @@ function locker(){
  $('delp').onclick=()=>{showModal(`<h2>¿Borrar a ${esc(p.name)}?</h2><p style="font-size:19px">Se pierden sus estrellas y récords. Esto no se puede deshacer.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn white" id="mNo">No, volver</button><button class="btn" id="mOk" style="background:var(--red);color:#fff;box-shadow:0 6px 0 var(--redD)">Sí, borrar</button></div>`,()=>{S.players=S.players.filter(x=>x.id!==p.id);save();V.pid=null;go('home')});$('mNo').onclick=closeModal;$('mNo').focus()};
  const pickFx=(sel)=>{beep(660,.07,.15);setTimeout(()=>beep(990,.09,.15),70);const o=app.querySelector(sel);if(o){o.classList.add('popin')}};
  app.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{p.kit=b.dataset.kit;save();locker();pickFx(`[data-kit="${p.kit}"]`)});
+ voicePicker();
  app.querySelectorAll('[data-boot]').forEach(b=>b.onclick=()=>{p.boot=b.dataset.boot;save();locker();pickFx(`[data-boot="${p.boot}"]`)});
  app.querySelectorAll('[data-stad]').forEach(b=>b.onclick=()=>{p.stad=b.dataset.stad;save();locker();pickFx(`[data-stad="${p.stad}"]`)});
  $('back').onclick=$('ready').onclick=()=>go('map');
@@ -951,7 +963,7 @@ __KID__
 <rect x="196" y="18" width="80" height="140" rx="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/><text x="236" y="14" fill="#fff" font-family="Nunito,sans-serif" font-size="12" text-anchor="middle">todo el cuerpo</text></svg>`;
 
 /* logo: escudo con pelota + ESCUELITA CRACK */
-const LOGO=(cls='logo')=>`<img class="${cls}" src="logo.webp" alt="Escuelita Crack" width="560" height="560" decoding="async">`;
+const LOGO=(cls='logo')=>`<img class="${cls}" src="logo.webp" alt="Escuela de Cracks" width="560" height="560" decoding="async">`;
 function setupSVG(){const p=player(),d=TRICKS.find(t=>t.id==='dominadas');return SETUP_SVG_T.replace('__KID__',`<svg x="186" y="14" width="100" height="148" viewBox="70 60 170 250" preserveAspectRatio="xMidYMax meet">${DEFS}${sideFg(d,.05,lookOf(p),p.num)}</svg>`)}
 function record(){
  const t=trick();
