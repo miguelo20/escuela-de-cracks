@@ -871,7 +871,7 @@ function trickView(){
  $('back').onclick=()=>go('map');
  $('go').onclick=()=>{audioCtx();V.pEnd=null;go('practice')};
  $('rec').onclick=()=>go('record');
- $('dom').onclick=()=>{const lv0=openLv(p);p.dom[t.id]=!p.dom[t.id];if(p.dom[t.id]){p.stars[t.id]=Math.max(p.stars[t.id]||0,1);cheer();confetti()}save();render();const m=lvUpMsg(p,lv0);if(m)showModal(m+'<button class="btn big" id="mOk" style="margin-top:14px">¡Vamos!</button>',()=>go('map'))};
+ $('dom').onclick=()=>{const lv0=openLv(p);p.dom[t.id]=!p.dom[t.id];if(p.dom[t.id]){if((p.stars[t.id]||0)<3)markDaily(p,'improved');p.stars[t.id]=3;cheer();confetti()}save();render();const m=lvUpMsg(p,lv0);if(m)showModal(m+'<button class="btn big" id="mOk" style="margin-top:14px">¡Vamos!</button>',()=>go('map'))};
  
 }
 
