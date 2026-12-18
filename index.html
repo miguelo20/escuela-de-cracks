@@ -90,7 +90,7 @@ background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 10px 0 var(-
 .streak b{font:900 italic 46px/1 "Barlow Condensed";display:flex;align-items:center;gap:2px}
 .streak small{font-size:13px}
 /* camino */
-.zone{margin-top:34px}
+.zone{margin-top:34px;content-visibility:auto;contain-intrinsic-size:auto 420px}
 .zhead{display:flex;align-items:center;gap:14px;color:#fff;flex-wrap:wrap}
 .zbadge{background:var(--zc);color:#fff;border-radius:18px;padding:6px 16px;box-shadow:0 5px 0 var(--zd);font:900 italic 34px/1.1 "Barlow Condensed";text-transform:uppercase}
 .zhead p{margin:0;font-size:19px;text-shadow:0 2px 4px rgba(0,0,0,.6);background:rgba(0,0,0,.28);padding:4px 12px;border-radius:999px;width:fit-content;max-width:100%}
@@ -810,6 +810,8 @@ function home(){
  $('bkLoad').onclick=()=>{try{const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('bkTxt').value.trim()),c=>c.charCodeAt(0))));if(!Array.isArray(x.players))throw 0;S=x;save();toast('Progreso recuperado.');render()}catch(e){toast('Ese código no es válido.')}};
 }
 
+const thumbCache=new Map();
+function thumbOf(t,p){const L=lookOf(p),key=t.id+L.kit.k+L.kit.boot.k+L.stad+p.num;if(!thumbCache.has(key))thumbCache.set(key,frame(t,thumbU(t),L,p.num));return thumbCache.get(key)}
 function map(){
  const p=player(),D=daily(p),dt=TRICKS.find(t=>t.id===D.trick),sk=streakNow(p),[c1,c2]=pal(p);
  const goal=(ok,icon,txt,act)=>`<button class="goal ${ok?'ok':''}" ${act?`data-dgo="${act}"`:''} aria-label="${txt}${ok?', hecho':''}"><span class="gi">${ok?ic('check'):ic(icon)}</span><span>${txt}</span></button>`;
@@ -822,7 +824,7 @@ function map(){
  ${(V.tab||'pelota')!=='pelota'?setZonesHTML(p,SETS[V.tab],D):''}${(V.tab||'pelota')!=='pelota'?'':LEVELS.map(L=>{const open=unlocked(p,L.n),ts=TRICKS.filter(t=>t.lvl===L.n);
   return`<section class="zone" style="--zc:${L.color};--zd:${L.dark}"><div class="zhead"><span class="zbadge">${L.n} · ${L.name}</span><p>${open?esc(L.sub):`Se abre con ${UNLOCK} estrellas del nivel ${L.n-1}`}</p><span class="zs">★ ${lvlStars(p,L.n)} / ${TRICKS.filter(t=>t.lvl===L.n).length*3}</span></div>
   <div class="path">${ts.map(t=>`<button class="node ${open?'':'locked'} ${open&&t.id===D.trick?'today':''}" data-t="${t.id}" ${open?'':'aria-disabled="true"'} aria-label="${esc(t.name)}${open?'':', bloqueado'}">
-   <span class="disc"><svg viewBox="${boxFor(t)}" preserveAspectRatio="xMidYMid slice">${frame(t,thumbU(t),lookOf(p),p.num)}</svg></span>
+   <span class="disc"><svg viewBox="${boxFor(t)}" preserveAspectRatio="xMidYMid slice">${thumbOf(t,p)}</svg></span>
    ${open?'':`<span class="lk">${ic('lock')}</span>`}${open&&t.id===D.trick?'<span class="tag">HOY</span>':''}${p.dom[t.id]?`<span class="dm">${ic('check')}</span>`:''}
    <span class="nn">${esc(t.name)}</span><span class="ns">${starsTxt(p.stars[t.id]||0)}</span></button>`).join('')}</div></section>`}).join('')}
  <div style="height:40px"></div>${canSave?'':'<p class="bigmsg">Esta tablet no deja guardar el progreso.</p>'}`;
@@ -1355,7 +1357,7 @@ function game(){
   pase:()=>{let lock=false;const segD=(q,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy)};
    const R=()=>[30+Math.random()*240,30+Math.random()*190];
    const round=()=>{const lv=Math.min(3,Math.floor(pts/4)),nm=3+Math.min(1,lv),nr=G.o.riv+lv;const me=[150,262];let mates,rivs,free,tries=0;
-    do{tries++;mates=[];while(mates.length<nm){const q=R();if(mates.every(m=>Math.hypot(m[0]-q[0],m[1]-q[1])>60)&&Math.hypot(q[0]-me[0],q[1]-me[1])>80)mates.push(q)}
+    do{tries++;mates=[];let gm=0;while(mates.length<nm&&gm++<500){const q=R();if(mates.every(m=>Math.hypot(m[0]-q[0],m[1]-q[1])>60)&&Math.hypot(q[0]-me[0],q[1]-me[1])>80)mates.push(q)}
      rivs=[];const target=Math.floor(Math.random()*nm);
      mates.forEach((m,i)=>{if(i!==target){const t=.35+Math.random()*.4;rivs.push([me[0]+(m[0]-me[0])*t+(Math.random()-.5)*10,me[1]+(m[1]-me[1])*t+(Math.random()-.5)*10])}});
      let g=0;while(rivs.length<nr&&g++<200){const q=R();if(segD(q,me,mates[target])>40&&mates.every(m=>Math.hypot(m[0]-q[0],m[1]-q[1])>34))rivs.push(q)}
@@ -1388,7 +1390,7 @@ function game(){
    const t=setTimeout(shot,600);gTimers.push(t);clock(G.time,end)},
   contar:()=>{const b=$('gb');let lock=false;
    const round=()=>{const n=3+Math.min(5,Math.floor(pts/2))+Math.floor(Math.random()*3),mine=1+Math.floor(Math.random()*(n-1)),pos=[];
-    while(pos.length<n){const q=[30+Math.random()*240,30+Math.random()*240];if(pos.every(o=>Math.hypot(o[0]-q[0],o[1]-q[1])>40))pos.push(q)}
+    let gp=0;while(pos.length<n){const q=[30+Math.random()*240,30+Math.random()*240];if(gp++>800||pos.every(o=>Math.hypot(o[0]-q[0],o[1]-q[1])>40))pos.push(q)}
     b.innerHTML=`<svg class="gpitch" viewBox="0 0 300 300"><rect width="300" height="300" rx="16" fill="#2b8a4c"/>${[0,1,2,3,4].map(i=>`<rect y="${i*60}" width="300" height="30" fill="#2f9453"/>`).join('')}<g id="pp">${pos.map((q,i)=>`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="13" fill="${i<mine?kit.body:riv}" stroke="#fff" stroke-width="3"/>`).join('')}</g><text id="pq" x="150" y="160" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-style="italic" font-size="27" fill="#fff" opacity="0">¿CUÁNTOS DE TU EQUIPO?</text></svg>`;
     const show=Math.max(500,1100-pts*50);const t=setTimeout(()=>{if(!$('pp'))return;$('pp').style.opacity='0';$('pq').setAttribute('opacity','1');
      const opts=[...new Set([mine,mine+1,mine-1,mine+2].filter(v=>v>0))].slice(0,4).sort(()=>Math.random()-.5);
