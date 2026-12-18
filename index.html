@@ -274,13 +274,13 @@ details.more summary{cursor:pointer;font-size:18px;color:var(--soft);min-height:
 /* ============ DATOS: 3 niveles x 6 trucos ============ */
 const LEVELS=[
  {n:1,name:'Base',color:'#16b8e6',dark:'#0b86ab',sub:'Hacete amigo de la pelota'},
- {n:2,name:'Control',color:'#ff8a1f',dark:'#c45f00',sub:'La pelota te obedece'},
+ {n:2,name:'Control',color:'#ff8a1f',dark:'#c45f00',sub:'La pelota te hace caso'},
  {n:3,name:'Crack',color:'#ff4d6d',dark:'#c22746',sub:'Trucos de estadio'}];
 const UNLOCK=8; // estrellas del nivel anterior para abrir el siguiente
 
 /* ch = los 3 desafíos (1, 2 y 3 estrellas). goal = números para 2 y 3 estrellas. */
 const TRICKS=[
-{id:'tictac',lvl:1,name:'Tic-tac',view:'top',dur:1600,metric:'manual',unit:'toques seguidos sin parar',goal:[20,40],
+{id:'tictac',lvl:1,name:'Tac-tac',view:'top',dur:1600,metric:'manual',unit:'toques seguidos sin parar',goal:[20,40],
  ch:['Probalo','20 toques seguidos','40 toques seguidos'],
  steps:['Pelota quieta adelante tuyo.','Tocala arriba con la suela del pie derecho.','Ahora con la suela del izquierdo.','Cambiá rápido, saltando en puntas de pie.'],
  ojo:'Solo la tocás, no la pisás. La pelota no se mueve.',crack:'Contá en voz alta: "tic, tac, tic, tac". Te sale más parejo.',
@@ -304,13 +304,13 @@ const TRICKS=[
  ojo:'Pegale con el borde interno, no con el puntín: va más derecha.',crack:'La pared es el mejor compañero: siempre te la devuelve.',
  check:[['¿Le pegaste con el borde interno?','El borde interno es como una paleta.'],['¿La frenaste antes de volver a pasar?','Primero quieta, después el pase.'],['¿Usaste los dos pies?','Uno y uno.']],
  kf:[{t:0,L:[124,205,0,0],R:[156,186,78,.35],b:[150,172],s:1},{t:.2,L:[124,205,0,0],R:[156,178,82,.25],b:[150,118],s:1},{t:.35,L:[124,205,0,0],R:[176,205,0,0],b:[150,76],s:1},{t:.68,L:[124,205,0,0],R:[176,205,0,0],b:[150,160],s:2},{t:.8,L:[124,205,0,0],R:[156,168,0,1],b:[150,168],s:2},{t:.88,L:[124,205,0,0],R:[172,206,0,0],b:[150,172],s:3},{t:.95,L:[124,205,0,0],R:[176,200,70,.3],b:[150,172],s:3},{t:1,L:[124,205,0,0],R:[156,186,78,.35],b:[150,172],s:3}]},
-{id:'pique',lvl:1,name:'Dominada con pique',view:'side',dur:2200,metric:'auto',per:2,unit:'toques con el pie',goal:[4,12],
+{id:'pique',lvl:1,name:'Jueguito con pique',view:'side',dur:2200,metric:'auto',per:2,unit:'toques con el pie',goal:[4,12],
  ch:['Probalo','4 toques con pique','12 toques con pique'],
  steps:['Soltá la pelota. Que pique una vez.','Pegale suave con los cordones.','Dejá que pique otra vez.','Pique, toque, pique, toque…'],
- ojo:'La pelota no sube más alto que tu panza.',crack:'Es el primer paso de las dominadas. Cuando te salgan 12, probá sin pique.',
+ ojo:'La pelota no sube más alto que tu panza.',crack:'Es el primer paso de los jueguitos. Cuando te salgan 12, probá sin pique.',
  check:[['¿Subió hasta la panza, no más?','Pegale más suave. Alto no es mejor.'],['¿Le pegaste con los cordones?','Estirá el pie para abajo: así le pegás con los cordones.'],['¿Mirabas la pelota?','Los ojos siempre en la pelota.']],
  kf:[{t:0,f:[166,224],toe:15,b:'foot',s:1},{t:.12,f:[170,216],toe:12,b:'foot',s:1},{t:.32,f:[150,238],toe:0,b:[176,150],e:'up',s:2},{t:.55,f:[150,238],toe:0,b:[183,232],e:'down',s:2},{t:.76,f:[160,232],toe:10,b:[180,192],e:'up',s:3},{t:1,f:[166,224],toe:15,b:'foot',e:'down',s:3}]},
-{id:'dominadas',lvl:1,name:'Dominadas',view:'side',dur:1500,metric:'auto',per:1,unit:'toques seguidos',goal:[3,10],
+{id:'dominadas',lvl:1,name:'Jueguitos',view:'side',dur:1500,metric:'auto',per:1,unit:'toques seguidos',goal:[3,10],
  ch:['Probalo','3 seguidas','10 seguidas'],
  steps:['Soltá la pelota desde las manos.','Pegale con los cordones.','Que suba hasta la panza.','Pegale otra vez antes de que caiga.'],
  ojo:'Tobillo firme y el pie bien estirado.',crack:'Pegale siempre con la misma fuerza. El ritmo parejo es el secreto.',
@@ -350,7 +350,7 @@ const TRICKS=[
 {id:'levantada',lvl:2,name:'La levantada',view:'side',dur:2600,metric:'manual',unit:'levantadas buenas de 5',goal:[2,4],
  ch:['Probalo','2 de 5 intentos','4 de 5 intentos'],
  steps:['Pelota en el piso.','Pisala con la suela.','Tirala para atrás.','Meté el puntín abajo y levantala.','Agarrala con un toque.'],
- ojo:'El puntín entra abajo justo cuando la pelota viene hacia vos.',crack:'Con esto arrancás las dominadas sin usar las manos. Pura facha.',
+ ojo:'El puntín entra abajo justo cuando la pelota viene hacia vos.',crack:'Con esto arrancás los jueguitos sin usar las manos. Pura facha.',
  check:[['¿La pelota rodó hacia vos?','Tirala con la suela, no la empujes.'],['¿Metiste el puntín abajo?','Pie pegado al piso, como una pala.'],['¿Subió derechita?','Levantá el pie para arriba, no para adelante.']],
  kf:[{t:0,f:[150,238],toe:0,b:[192,232],s:0},{t:.18,f:[192,212],toe:0,b:[192,232],s:1},{t:.38,f:[166,214],toe:0,b:[168,232],s:2},{t:.5,f:[154,236],toe:-10,b:[160,232],s:3},{t:.6,f:[160,222],toe:20,b:[166,196],e:'up',s:3},{t:.8,f:[160,230],toe:10,b:[170,158],e:'up',s:4},{t:1,f:[166,224],toe:15,b:'foot',e:'down',s:4}]},
 
@@ -363,7 +363,7 @@ const TRICKS=[
 {id:'atrapada',lvl:3,name:'La atrapada',view:'side',dur:2600,metric:'manual',unit:'atrapadas buenas de 5',goal:[2,4],
  ch:['Probalo','2 de 5 intentos','4 de 5 intentos'],
  steps:['Tirá la pelota bien alto.','Poné el pie debajo, con los cordones arriba.','Cuando toca, bajá el pie despacio, como un colchón.','Que quede quieta arriba del pie.'],
- ojo:'El pie baja junto con la pelota. Si está duro, rebota.',crack:'Después de atraparla, seguí con dominadas. Eso es nivel crack.',
+ ojo:'El pie baja junto con la pelota. Si está duro, rebota.',crack:'Después de atraparla, seguí con jueguitos. Eso es nivel crack.',
  check:[['¿Pusiste el pie debajo a tiempo?','Mirá dónde va a caer y llegá antes.'],['¿Bajaste el pie suave?','Como si atraparas un huevo.'],['¿Quedó quieta un segundo?','Contá "uno" antes de moverte.']],
  kf:[{t:0,f:[150,238],toe:0,b:[172,60],s:0},{t:.35,f:[168,222],toe:10,b:[171,176],e:'down',s:1},{t:.45,f:[166,228],toe:12,b:'foot',e:'down',s:2},{t:.62,f:[164,232],toe:8,b:'foot',s:3},{t:1,f:[164,232],toe:8,b:'foot',s:3}]},
 {id:'ruleta',lvl:3,name:'La ruleta',view:'top',dur:3400,metric:'manual',unit:'ruletas bien hechas',goal:[3,6],
