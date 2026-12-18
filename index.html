@@ -625,7 +625,7 @@ const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^es\b|^es[
 function pickVoice(){try{const vs=esVoices();if(!vs.length)return;
  const want=S&&S.voiceName&&vs.find(v=>v.name===S.voiceName);if(want){bestVoice=want;return}
  const sc=v=>{const l=v.lang.toLowerCase().replace('_','-'),n=v.name.toLowerCase();let k=0;
-  if(l==='es-ar')k+=6;else if(['es-419','es-us','es-mx','es-uy','es-cl','es-co'].includes(l))k+=5;else if(l==='es-es')k+=1;else k+=3;
+  if(l==='es-es')k+=6;else if(l==='es-ar')k+=4;else if(['es-419','es-us','es-mx','es-uy','es-cl','es-co'].includes(l))k+=3;else k+=2;
   if(/google|natural|neural|online|premium|enhanced|mejorad/.test(n))k+=3;if(v.localService===false)k+=1;if(/compact|eloquence|espeak/.test(n))k-=3;if(/male|hombre|masculin|diego|jorge|pablo|enrique|carlos|juan|alvaro|álvaro|raul|raúl|tomas|tomás|andres|andrés|lucas|miguel|antonio|jaime/.test(n)&&!/female/.test(n))k+=2;return k};
  bestVoice=vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
@@ -1144,7 +1144,7 @@ function drillFg(ex,u,look,num,st){
  const near=q.n==='back'?ik(H[0]-2,H[1]+92):ik(...loc(q.n)),far=ik(...loc(q.f));
  const air=Math.max(0,-dy);
  return`<ellipse cx="${f1(128+dx)}" cy="${G+2}" rx="${f1(30-air/3)}" ry="4.5" fill="rgba(0,0,0,${f1(.28-air/250)})"/>`
-  +(ex.cones&&!(st&&st.noCones)?ex.cones.map(cone).join(''):'')+(ex.line?`<rect x="126" y="${G-1}" width="6" height="7" rx="2" fill="#fff" opacity=".9"/><rect x="60" y="${G+1}" width="140" height="3" fill="#fff" opacity=".8"/>`:'')
+  +(ex.cones&&!(st&&st.noCones)?ex.cones.map(cone).join(''):'')+(ex.line?`<polygon points="122,${G+10} 135,${G+10} 133,${G-5} 125,${G-5}" fill="#fff" opacity=".92"/>`:'')
   +`<g transform="translate(${f1(dx)} ${f1(dy)})${rot?` rotate(${f1(rot)} ${H[0]} ${H[1]})`:''}">${kid(near,q.toe||0,u,look,num,far,q.swing)}</g>`;
 }
 const DRILL_BOX='30 40 220 262';
@@ -1241,14 +1241,14 @@ const MLEVELS=[
  {n:3,name:'Cerebro',color:'#2f7bff',dark:'#1d55c2',sub:'Como entrenan los profesionales.'}];
 const MEX=[
  {id:'m_color1',lvl:1,g:'color',name:'Tocá el color',sub:'Tocá el color que aparece',time:15000,o:{},goal:[10,15]},
- {id:'m_pase1',lvl:1,g:'pase',name:'Encontrá el pase',sub:'¿Qué compañero está libre?',time:30000,o:{riv:2},goal:[6,10]},
+ {id:'m_pase1',lvl:1,g:'pase',name:'Encontrá el pase',sub:'¿Qué compañero está libre?',time:15000,o:{riv:2},goal:[3,5]},
  {id:'m_jugada1',lvl:1,g:'jugada',name:'Acordate la jugada',sub:'Repetí el recorrido',o:{n:3},goal:[4,6]},
  {id:'m_color2',lvl:2,g:'color',name:'Color tramposo',sub:'¡El color de la letra, no lo que dice!',time:15000,o:{crack:1,shuffle:1},goal:[7,11]},
- {id:'m_peri',lvl:2,g:'peri',name:'Ojos de lince',sub:'Mirá el centro y descubrí por dónde viene',time:30000,o:{},goal:[10,16]},
- {id:'m_pase2',lvl:2,g:'pase',name:'Mirá y decidí',sub:'Los ves 2 segundos y se esconden',time:30000,o:{riv:3,hide:2000},goal:[5,9]},
- {id:'m_contar',lvl:3,g:'contar',name:'Contá rápido',sub:'¿Cuántos de tu equipo había?',time:30000,o:{},goal:[5,9]},
+ {id:'m_peri',lvl:2,g:'peri',name:'Ojos de lince',sub:'Mirá el centro y descubrí por dónde viene',time:15000,o:{},goal:[5,8]},
+ {id:'m_pase2',lvl:2,g:'pase',name:'Mirá y decidí',sub:'Los ves 2 segundos y se esconden',time:15000,o:{riv:3,hide:2000},goal:[3,5]},
+ {id:'m_contar',lvl:3,g:'contar',name:'Contá rápido',sub:'¿Cuántos de tu equipo había?',time:15000,o:{},goal:[3,5]},
  {id:'m_jugada2',lvl:3,g:'jugada',name:'Jugada larga',sub:'Recorrido en una cancha más grande',o:{n:4},goal:[5,7]},
- {id:'m_pase3',lvl:3,g:'pase',name:'Pase bajo presión',sub:'Más rivales y menos tiempo',time:20000,o:{riv:4,hide:1500},goal:[4,7]}];
+ {id:'m_pase3',lvl:3,g:'pase',name:'Pase bajo presión',sub:'Más rivales y menos tiempo',time:15000,o:{riv:4,hide:1500},goal:[2,4]}];
 const SETS={
  pelota:{name:'Con pelota',icon:'ball',items:TRICKS,levels:LEVELS,unlock:UNLOCK},
  sin:{name:'Sin pelota',icon:'run',items:XEX,levels:XLEVELS,unlock:6},
