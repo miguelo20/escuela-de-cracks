@@ -280,14 +280,14 @@ const UNLOCK=8; // estrellas del nivel anterior para abrir el siguiente
 
 /* ch = los 3 desafíos (1, 2 y 3 estrellas). goal = números para 2 y 3 estrellas. */
 const TRICKS=[
-{id:'tictac',lvl:1,name:'Tic-tac',view:'top',dur:1600,metric:'manual',unit:'toques en 30 segundos',goal:[20,40],
- ch:['Probalo','20 toques en 30 segundos','40 toques en 30 segundos'],
+{id:'tictac',lvl:1,name:'Tic-tac',view:'top',dur:1600,metric:'manual',unit:'toques seguidos sin parar',goal:[20,40],
+ ch:['Probalo','20 toques seguidos','40 toques seguidos'],
  steps:['Pelota quieta adelante tuyo.','Tocala arriba con la suela del pie derecho.','Ahora con la suela del izquierdo.','Cambiá rápido, saltando en puntas de pie.'],
  ojo:'Solo la tocás, no la pisás. La pelota no se mueve.',crack:'Contá en voz alta: "tic, tac, tic, tac". Te sale más parejo.',
  check:[['¿La pelota quedó quieta?','Tocala más suave, como si fuera un botón.'],['¿Usaste los dos pies?','Alterná: derecho, izquierdo, derecho…'],['¿Estabas en puntas de pie?','Saltá livianito, sin apoyar el taco.']],
  kf:[{t:0,L:[125,205,0,0],R:[152,160,0,1],b:[150,150],s:1},{t:.25,L:[128,198,0,.4],R:[174,202,0,0],b:[150,150],s:2},{t:.5,L:[148,160,0,1],R:[175,205,0,0],b:[150,150],s:2},{t:.75,L:[126,202,0,0],R:[172,198,0,.4],b:[150,150],s:3},{t:1,L:[125,205,0,0],R:[152,160,0,1],b:[150,150],s:1}]},
-{id:'toquetoque',lvl:1,name:'Toque-toque',view:'top',dur:1300,metric:'manual',unit:'toques en 30 segundos',goal:[20,40],
- ch:['Probalo','20 toques en 30 segundos','40 toques en 30 segundos'],
+{id:'toquetoque',lvl:1,name:'Toque-toque',view:'top',dur:1300,metric:'manual',unit:'toques seguidos sin parar',goal:[20,40],
+ ch:['Probalo','20 toques seguidos','40 toques seguidos'],
  steps:['Pelota entre tus pies.','Con el borde interno del derecho, pasala al izquierdo.','Con el borde interno del izquierdo, devolvela.','Rápido y en puntas de pie: toque, toque, toque.'],
  ojo:'Toques cortitos: la pelota no se aleja de tus pies.',crack:'Es el ejercicio que hacen todos los profesionales para calentar.',
  check:[['¿La pelota quedó entre tus pies?','Tocala más suave.'],['¿Usaste el borde interno?','El borde interno es el lado del dedo gordo.'],['¿Estabas en puntas de pie?','Saltá livianito.']],
@@ -762,7 +762,7 @@ const lvUpMsg=(p,before)=>{const n=openLv(p);if(n<=before)return'';const L=LEVEL
 const totalStars=p=>[...TRICKS,...XEX,...MEX].reduce((s,t)=>s+(p.stars[t.id]||0),0);
 const domCount=p=>TRICKS.filter(t=>p.dom[t.id]).length;
 const ovr=p=>Math.min(99,40+Math.round(totalStars(p)*.85+domCount(p)*.9));
-const starsFor=(t,c)=>c>=t.goal[1]?3:c>=t.goal[0]?2:1;
+const starsFor=(t,c)=>c<=0?0:c>=t.goal[1]?3:c>=t.goal[0]?2:1;
 const SHIRT_D='M30 12 L14 22 L4 44 L20 52 L24 40 L24 92 L76 92 L76 40 L80 52 L96 44 L86 22 L70 12 Q50 26 30 12Z';
 let shN=0;
 const shirt=(kit,num='',cls='shirt')=>{const id='sh-'+kit.k+'-'+(++shN);
@@ -871,7 +871,7 @@ function trickView(){
  $('back').onclick=()=>go('map');
  $('go').onclick=()=>{audioCtx();V.pEnd=null;go('practice')};
  $('rec').onclick=()=>go('record');
- $('dom').onclick=()=>{const lv0=openLv(p);p.dom[t.id]=!p.dom[t.id];if(p.dom[t.id]){p.stars[t.id]=Math.max(p.stars[t.id]||0,1);cheer();confetti()}save();render();const m=lvUpMsg(p,lv0);if(m){}if(m)showModal(m+'<button class="btn big" id="mOk" style="margin-top:14px">¡Vamos!</button>',()=>go('map'))};
+ $('dom').onclick=()=>{const lv0=openLv(p);p.dom[t.id]=!p.dom[t.id];if(p.dom[t.id]){p.stars[t.id]=Math.max(p.stars[t.id]||0,1);cheer();confetti()}save();render();const m=lvUpMsg(p,lv0);if(m)showModal(m+'<button class="btn big" id="mOk" style="margin-top:14px">¡Vamos!</button>',()=>go('map'))};
  
 }
 
@@ -1128,7 +1128,7 @@ const EX={
   if(u<.4){const k=u/.4,dx=-34+68*k,q=EX.carrera.pose(frac(k*2.5));return{...q,dx,n:[q.n[0]+dx,q.n[1]],f:[q.f[0]+dx,q.f[1]],rot:12}}
   if(u<.6){const k=smooth(Math.min(1,(u-.4)/.08)),dx=34;return{dx,dy:10*k,rot:-8*k,swing:3,n:[dx+134+22*k,240],f:[dx+126-16*k,240]}}
   const k=(u-.6)/.4,dx=34-68*smooth(k),q=EX.piesrap.pose(frac(k*4));return{...q,dx,n:[q.n[0]+dx,q.n[1]],f:[q.f[0]+dx,q.f[1]]}}},
- talones:{name:'Taco a la cola',tip:'Llevá el taco hasta la cola, un pie y el otro.',dur:800,pose:u=>{const f=u*Math.PI*2,a=Math.max(0,Math.sin(f)),b=Math.max(0,-Math.sin(f));return{dy:-2*(a+b),n:[132-32*a,240-68*a],f:[126-30*b,240-66*b]}}},
+ talones:{name:'Talones a la cola',tip:'Llevá los talones hasta la cola, un pie y el otro.',dur:800,pose:u=>{const f=u*Math.PI*2,a=Math.max(0,Math.sin(f)),b=Math.max(0,-Math.sin(f));return{dy:-2*(a+b),n:[132-32*a,240-68*a],f:[126-30*b,240-66*b]}}},
  linea:{name:'Saltá la línea',line:true,tip:'Pies juntos, adelante y atrás de la línea. Livianito.',dur:1100,pose:u=>{const k=frac(u*2),dir=u<.5?1:-1,dx=dir*(-18+36*smooth(k)),dy=-Math.sin(Math.PI*k)*24,t=8*Math.sin(Math.PI*k);return{dx,dy,n:[136+dx,240+dy-t],f:[124+dx,240+dy-t]}}},
  canguro:{name:'Canguro',tip:'Flexioná y saltá con los dos pies. Caé suave, doblando las rodillas.',dur:1500,pose:u=>{let dy;if(u<.3)dy=14*smooth(u/.3);else if(u<.75){const q=(u-.3)/.45;dy=14*(1-q)-40*Math.sin(Math.PI*q)}else dy=10*Math.sin(Math.PI*(u-.75)/.25);const fy=240+Math.min(0,dy);return{dy,n:[136,fy],f:[124,fy]}}},
  flamenco:{name:'Flamenco',sw:true,tip:'Parado en un pie, sin apoyar el otro. A la mitad, cambiá.',dur:3000,pose:(u,st)=>{const dx=Math.sin(u*Math.PI*2)*2;return st&&st.side?{dx,n:[134+dx,240],f:[150+dx,200]}:{dx,n:[154+dx,198],f:[127+dx,240]}}},
@@ -1227,7 +1227,7 @@ const XLEVELS=[
 const XEX=[
  {id:'x_skipping',lvl:1,ex:'skipping',unit:'rodillas arriba',kind:'count',goal:[30,50]},
  {id:'x_linea',lvl:1,ex:'linea',unit:'saltos',kind:'count',goal:[25,40]},
- {id:'x_talones',lvl:1,ex:'talones',unit:'tacos a la cola',kind:'count',goal:[30,50]},
+ {id:'x_talones',lvl:1,ex:'talones',unit:'talones a la cola',kind:'count',goal:[30,50]},
  {id:'x_flamenco',lvl:1,ex:'flamenco',unit:'segundos en un pie (contá el peor de los dos)',kind:'secs',goal:[8,14]},
  {id:'x_zigzag',lvl:2,ex:'zigzag',need:'3 conos en fila, a un paso de distancia',unit:'pasadas por los 3 conos',kind:'count',goal:[6,10],tip:'Pasá por al lado de cada cono, una vez por cada lado. Pasitos cortos.'},
  {id:'x_ida',lvl:2,ex:'ida',need:'2 conos a 5 pasos',unit:'idas y vueltas tocando el cono',kind:'count',goal:[5,8],tip:'Corré, tocá el cono con la mano y volvé. Bajá el cuerpo para frenar.'},
@@ -1260,7 +1260,7 @@ const setOf=id=>Object.values(SETS).find(S=>S.items.some(i=>i.id===id));
 const lvlStarsIn=(p,set,l)=>set.items.filter(t=>t.lvl===l).reduce((s,t)=>s+(p.stars[t.id]||0),0);
 const unlockedIn=(p,set,l)=>set.items===TRICKS?unlocked(p,l):l===1||lvlStarsIn(p,set,l-1)>=set.unlock;
 const openLvIn=(p,set)=>set.levels.filter(L=>unlockedIn(p,set,L.n)).length;
-const starsBy=(it,c)=>c>=it.goal[1]?3:c>=it.goal[0]?2:1;
+const starsBy=(it,c)=>c<=0?0:c>=it.goal[1]?3:c>=it.goal[0]?2:1;
 function tabsHTML(p){const tab=V.tab||'pelota';
  return`<div class="tabs" role="tablist">${Object.entries(SETS).map(([k,S])=>{const st=S.items.reduce((s,t)=>s+(p.stars[t.id]||0),0);
   return`<button class="tabb ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-tab="${k}"><span class="ti2">${TABIC[k]}</span><b>${S.name}</b><small>★ ${st}/${S.items.length*3}</small></button>`}).join('')}</div>`}
@@ -1441,7 +1441,7 @@ const hot=window.claude?.hot;
 const boot=d=>{if(d&&d.pid&&S.players.some(p=>p.id===d.pid)){V.pid=d.pid;if(d.tid&&TRICKS.some(t=>t.id===d.tid))V.tid=d.tid;V.view=['map','trick'].includes(d.view)?d.view:'map';if(V.view==='trick'&&!V.tid)V.view='map'}render()};
 hot?.snapshot?.(()=>({view:V.view,pid:V.pid,tid:V.tid}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={vozTexts,vozKey,TRICKS,detectHits,summarize,frame,V,S,go};window.__DR=(u,id="carrera")=>DEFS+SIDE_BGS.barrio+drillFg(EX[id],u,lookOf(S.players[0]),"10",{rx:0});
+window.__T={vozTexts,vozKey,LEVELS,XLEVELS,XEX,MLEVELS,MEX,KITS,STADS,BOOTS,SETS,UNLOCK,TRICKS,detectHits,summarize,frame,V,S,go};window.__DR=(u,id="carrera")=>DEFS+SIDE_BGS.barrio+drillFg(EX[id],u,lookOf(S.players[0]),"10",{rx:0});
 }
 </script>
 </body>
