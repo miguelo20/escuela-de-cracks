@@ -93,7 +93,7 @@ background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 10px 0 var(-
 .zone{margin-top:34px}
 .zhead{display:flex;align-items:center;gap:14px;color:#fff;flex-wrap:wrap}
 .zbadge{background:var(--zc);color:#fff;border-radius:18px;padding:6px 16px;box-shadow:0 5px 0 var(--zd);font:900 italic 34px/1.1 "Barlow Condensed";text-transform:uppercase}
-.zhead p{margin:0;font-size:19px;text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.zhead p{margin:0;font-size:19px;text-shadow:0 2px 4px rgba(0,0,0,.6);background:rgba(0,0,0,.28);padding:4px 12px;border-radius:999px;width:fit-content;max-width:100%}
 .zhead .zs{margin-left:auto;background:rgba(0,0,0,.18);border-radius:99px;padding:6px 14px;font-size:16px}
 .path{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
 @media(max-width:700px){.path{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}}
@@ -228,6 +228,10 @@ background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 10px 0 var(-
 video{width:100%;max-height:52vh;border-radius:20px;background:#000;display:block}
 .vctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 details.more{margin-top:20px}
+.opt.popin{animation:optpop .35s cubic-bezier(.3,1.6,.5,1)}@keyframes optpop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+details.more .muted,details.more p,details.more .tiles div,details.more figcaption{color:#3d4a44}
+details.more summary{color:#3d4a44!important}
+@media(max-width:560px){.top .topr{margin-left:auto}.top .topr #locker{font-size:0;gap:0}.top .topr #locker svg{margin:0}}
 details.more summary{cursor:pointer;font-size:18px;color:var(--soft);min-height:48px;display:flex;align-items:center;gap:8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:10px}
 .tiles div{background:#f1f6f3;border-radius:18px;padding:12px 14px;font-size:15px;color:var(--soft)}
@@ -265,7 +269,7 @@ details.more summary{cursor:pointer;font-size:18px;color:var(--soft);min-height:
 
 <script>
 {
-/* ============ DATOS: 3 niveles x 4 trucos ============ */
+/* ============ DATOS: 3 niveles x 6 trucos ============ */
 const LEVELS=[
  {n:1,name:'Base',color:'#16b8e6',dark:'#0b86ab',sub:'Hacete amigo de la pelota'},
  {n:2,name:'Control',color:'#ff8a1f',dark:'#c45f00',sub:'La pelota te obedece'},
@@ -297,7 +301,7 @@ const TRICKS=[
  steps:['Parate a 3 pasos de una pared.','Pasala con el borde interno.','Cuando vuelve, frenala con la suela.','Pasala otra vez. Cambiá de pie.'],
  ojo:'Pegale con el borde interno, no con el puntín: va más derecha.',crack:'La pared es el mejor compañero: siempre te la devuelve.',
  check:[['¿Le pegaste con el borde interno?','El borde interno es como una paleta.'],['¿La frenaste antes de volver a pasar?','Primero quieta, después el pase.'],['¿Usaste los dos pies?','Uno y uno.']],
- kf:[{t:0,L:[124,205,0,0],R:[166,195,-20,.6],b:[150,172],s:1},{t:.35,L:[124,205,0,0],R:[176,205,0,0],b:[150,76],s:1},{t:.68,L:[124,205,0,0],R:[176,205,0,0],b:[150,160],s:2},{t:.8,L:[124,205,0,0],R:[156,168,0,1],b:[150,168],s:2},{t:.9,L:[124,205,0,0],R:[170,200,0,0],b:[150,170],s:3},{t:1,L:[124,205,0,0],R:[166,195,-20,.6],b:[150,172],s:3}]},
+ kf:[{t:0,L:[124,205,0,0],R:[156,186,78,.35],b:[150,172],s:1},{t:.2,L:[124,205,0,0],R:[156,178,82,.25],b:[150,118],s:1},{t:.35,L:[124,205,0,0],R:[176,205,0,0],b:[150,76],s:1},{t:.68,L:[124,205,0,0],R:[176,205,0,0],b:[150,160],s:2},{t:.8,L:[124,205,0,0],R:[156,168,0,1],b:[150,168],s:2},{t:.88,L:[124,205,0,0],R:[172,206,0,0],b:[150,172],s:3},{t:.95,L:[124,205,0,0],R:[176,200,70,.3],b:[150,172],s:3},{t:1,L:[124,205,0,0],R:[156,186,78,.35],b:[150,172],s:3}]},
 {id:'pique',lvl:1,name:'Dominada con pique',view:'side',dur:2200,metric:'auto',per:2,unit:'toques con el pie',goal:[4,12],
  ch:['Probalo','4 toques con pique','12 toques con pique'],
  steps:['Soltá la pelota. Que pique una vez.','Pegale suave con los cordones.','Dejá que pique otra vez.','Pique, toque, pique, toque…'],
@@ -451,7 +455,11 @@ function topPose(t,u){
 const KITS={
  river:{k:'river',name:'River',body:'#f7f7f7',trim:'#d6d6d6',shorts:'#141414',sock:'#f7f7f7',band:'#e1232f',num:'#141414',acc:'#e1232f',pat:'sash',card:['#ef3b46','#c41422','#8e0d18']},
  psg:{k:'psg',name:'PSG',body:'#0e2a66',trim:'#ffffff',shorts:'#0e2a66',sock:'#0e2a66',band:'#e30613',num:'#ffffff',acc:'#e30613',pat:'stripe',card:['#2b4c9e','#0e2a66','#07173a']},
- city:{k:'city',name:'Man City',body:'#6cabdd',trim:'#ffffff',shorts:'#ffffff',sock:'#6cabdd',band:'#1c2c5b',num:'#ffffff',acc:'#1c2c5b',pat:'plain',card:['#8fcaf2','#4f9ad6','#2a6aa3']}};
+ city:{k:'city',name:'Man City',body:'#6cabdd',trim:'#ffffff',shorts:'#ffffff',sock:'#6cabdd',band:'#1c2c5b',num:'#ffffff',acc:'#1c2c5b',pat:'plain',card:['#8fcaf2','#4f9ad6','#2a6aa3']},
+ allboys:{k:'allboys',name:'All Boys',body:'#f7f7f7',trim:'#d6d6d6',shorts:'#141414',sock:'#f7f7f7',band:'#141414',num:'#f7f7f7',acc:'#141414',pat:'vband',collar:'#141414',card:['#4a4a4a','#262626','#0b0b0b']},
+ santos:{k:'santos',name:'Santos',body:'#f7f7f7',trim:'#d6d6d6',shorts:'#f0f0f0',sock:'#f7f7f7',band:'#141414',num:'#141414',acc:'#141414',pat:'plain',collar:'#141414',card:['#6b6b6b','#3a3a3a','#141414']},
+ miami:{k:'miami',name:'Inter Miami',body:'#f5b5c8',trim:'#231f20',shorts:'#231f20',sock:'#f5b5c8',band:'#231f20',num:'#231f20',acc:'#231f20',pat:'plain',collar:'#231f20',rival:'#1c2c5b',card:['#f7c6d4','#e48aa5','#b0526f']}};
+const WHITE_KIT=k=>k.body==='#f7f7f7';
 const STADS={potrero:{name:'Potrero'},barrio:{name:'Barrio'},monumental:{name:'Monumental'}};
 const lookOf=p=>({kit:KITS[p.kit]||KITS.river,stad:STADS[p.stad]?p.stad:'monumental'});
 const TORSO=`M${H[0]-15},${H[1]+4} L${SH[0]-16},${SH[1]+3} Q${SH[0]},${SH[1]-7} ${SH[0]+14},${SH[1]+3} L${H[0]+15},${H[1]+4}Z`;
@@ -496,14 +504,6 @@ barrio:`<rect x="-200" y="-200" width="700" height="410" fill="url(#gDusk)"/><ci
 <rect x="6" y="110" width="3" height="94" fill="#555"/><path d="M8 112 h16" stroke="#555" stroke-width="3"/><circle cx="24" cy="115" r="4" fill="#ffe9a8"/>
 <rect x="-200" y="203" width="700" height="300" fill="#5aa14b"/>
 <g fill="#b9925f" opacity=".85"><ellipse cx="128" cy="244" rx="34" ry="5"/><ellipse cx="230" cy="262" rx="40" ry="6"/><ellipse cx="60" cy="275" rx="30" ry="5"/></g>`+GOAL};
-const SIDE_BG_OLD=`<rect x="-200" y="-200" width="700" height="402" fill="url(#gSky)"/>
-<circle cx="40" cy="20" r="70" fill="url(#gLamp)"/><circle cx="280" cy="20" r="70" fill="url(#gLamp)"/>
-<rect x="-200" y="150" width="700" height="46" fill="#0a2417"/><rect x="-200" y="150" width="700" height="46" fill="url(#gCrowd)"/>
-<rect x="-200" y="194" width="700" height="9" fill="#0d3a26"/><rect x="-200" y="196" width="700" height="2" fill="rgba(255,210,63,.35)"/>
-<rect x="-200" y="203" width="700" height="300" fill="#2b8a4c"/>
-<rect x="-200" y="203" width="700" height="12" fill="#2f9453"/><rect x="-200" y="228" width="700" height="18" fill="#2f9453"/><rect x="-200" y="268" width="700" height="40" fill="#2f9453"/>
-<g opacity=".75"><rect x="224" y="168" width="62" height="38" fill="url(#gNet)"/><path d="M224 206V168H286V206" fill="none" stroke="#fff" stroke-width="2.4"/></g>`;
-
 function ball(x,y,rot,r=BR){
  return`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot.toFixed(0)})"><circle r="${r}" fill="url(#gBall)" stroke="#1d1d1d" stroke-width="1.5"/><path d="M0,-4.6 4.4,-1.4 2.7,3.7 -2.7,3.7 -4.4,-1.4Z" fill="#1d1d1d"/><path d="M0,-4.6V-${r} M4.4,-1.4 ${f1(r*.95)},-${f1(r*.3)} M2.7,3.7 ${f1(r*.6)},${f1(r*.8)} M-2.7,3.7 -${f1(r*.6)},${f1(r*.8)} M-4.4,-1.4 -${f1(r*.95)},-${f1(r*.3)}" stroke="#1d1d1d" stroke-width="1.3"/></g>`;
 }
@@ -521,7 +521,7 @@ function leg(L,skin,shorts,sock,band,bootC){
 function arm(sh,el,hd,skin,jersey){return ln(sh,el,skin,9)+ln(sh,P(sh,el,.55),jersey,12)+ln(el,hd,skin,8)+`<circle cx="${f1(hd[0])}" cy="${f1(hd[1])}" r="4.6" fill="${skin}"/>`}
 function kid(near,toe,u,look,num,farLeg,swing){
  const kit=look.kit,color=kit.body,sway=Math.sin(u*Math.PI*2)*(swing||3),far=farLeg||ik(124,G-4),dark='color-mix(in srgb,'+color+' 72%,#000)',sdark='color-mix(in srgb,'+kit.shorts+' 75%,#000)';
- const pat=kit.pat==='sash'?`<g clip-path="url(#cTorso)"><polygon points="154,92 140,86 106,150 114,166" fill="${kit.band}"/></g>`:kit.pat==='stripe'?`<g clip-path="url(#cTorso)"><rect x="121" y="80" width="2.5" height="90" fill="#fff"/><rect x="123.5" y="80" width="11" height="90" fill="${kit.band}"/><rect x="134.5" y="80" width="2.5" height="90" fill="#fff"/></g>`:'';
+ const pat=kit.pat==='sash'?`<g clip-path="url(#cTorso)"><polygon points="154,92 140,86 106,150 114,166" fill="${kit.band}"/></g>`:kit.pat==='vband'?`<g clip-path="url(#cTorso)"><rect x="119" y="80" width="20" height="90" fill="${kit.band}"/></g>`:kit.pat==='stripe'?`<g clip-path="url(#cTorso)"><rect x="121" y="80" width="2.5" height="90" fill="#fff"/><rect x="123.5" y="80" width="11" height="90" fill="${kit.band}"/><rect x="134.5" y="80" width="2.5" height="90" fill="#fff"/></g>`:'';
  const farL={...far,toe:0},nearL={...near,toe};
  const hc=[SH[0]+3,SH[1]-25];
  return ''
@@ -538,7 +538,7 @@ function kid(near,toe,u,look,num,farLeg,swing){
   + `<circle cx="${hc[0]-4}" cy="${hc[1]+2}" r="4" fill="#d9a077"/>`
   + `<ellipse cx="${hc[0]+9}" cy="${hc[1]-1}" rx="2" ry="2.6" fill="#1d1d1d"/><path d="M${hc[0]+6},${hc[1]-6} l6,-1" stroke="#3a2414" stroke-width="2" stroke-linecap="round"/>`
   + `<path d="M${hc[0]+8},${hc[1]+8} q4,3 8,0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>`
-  + arm(SH,[SH[0]-3,SH[1]+27-sway],[SH[0]+9,SH[1]+46-sway],'#e7b48a',kit.k==='river'?kit.trim:color);
+  + arm(SH,[SH[0]-3,SH[1]+27-sway],[SH[0]+9,SH[1]+46-sway],'#e7b48a',WHITE_KIT(kit)?kit.trim:color);
 }
 function burst(p,k){const o=Math.max(0,1-k);if(o<=0)return'';let s='';for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.3,r1=BR+4+k*6,r2=BR+10+k*8;s+=ln([p[0]+r1*Math.cos(a),p[1]+r1*Math.sin(a)],[p[0]+r2*Math.cos(a),p[1]+r2*Math.sin(a)],'#ffd23f',2.4,`opacity="${o.toFixed(2)}"`)}return s}
 
@@ -553,10 +553,10 @@ function sideFg(t,u,look,num){
 }
 
 /* pierna vista desde arriba y atrás: media del equipo, canillera y rodilla, hacia el que mira */
-function legTop(k,s){return`<g transform="scale(${s.toFixed(2)})"><path d="M-9,6 L-12,70 L12,70 L9,6Z" fill="#e9b48c"/><path d="M-9.5,4 L-11,40 L11,40 L9.5,4Z" fill="${k.sock}" stroke="rgba(0,0,0,.18)" stroke-width="1"/><rect x="-11.2" y="34" width="22.4" height="6" fill="${k.band}"/><path d="M-12,70 Q0,78 12,70 L13,90 L-13,90Z" fill="${k.shorts}"/></g>`}
+function legTop(k,s,r=0){return`<g transform="rotate(${(-r*.8).toFixed(0)}) scale(${s.toFixed(2)})"><path d="M-9,6 L-12,70 L12,70 L9,6Z" fill="#e9b48c"/><path d="M-9.5,4 L-11,40 L11,40 L9.5,4Z" fill="${k.sock}" stroke="rgba(0,0,0,.18)" stroke-width="1"/><rect x="-11.2" y="34" width="22.4" height="6" fill="${k.band}"/><path d="M-12,70 Q0,78 12,70 L13,90 L-13,90Z" fill="${k.shorts}"/></g>`}
 function shoeTop(p,label,c,k){const[x,y,r,l]=p,s=1+l*.2;
  return`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r.toFixed(0)})">${l>.05?`<path transform="translate(${f1(5*l)} ${f1(7*l)})" d="M-10,-13 C-11,-27 11,-27 10,-13 L9,14 C9,23 -9,23 -9,14Z" fill="rgba(0,0,0,${(.28*l).toFixed(2)})"/>`:''}
- ${k?legTop(k,s):''}<g transform="scale(${s.toFixed(2)})" opacity="${(1-l*.3).toFixed(2)}"><path d="M-10,-13 C-11,-27 11,-27 10,-13 L9,14 C9,23 -9,23 -9,14Z" fill="#111" stroke="#2c2c2c" stroke-width="1.2"/>
+ ${k?legTop(k,s,r):''}<g transform="scale(${s.toFixed(2)})" opacity="${(1-l*.3).toFixed(2)}"><path d="M-10,-13 C-11,-27 11,-27 10,-13 L9,14 C9,23 -9,23 -9,14Z" fill="#111" stroke="#2c2c2c" stroke-width="1.2"/>
  <path d="M-6,-8 L6,-12 M-6,-2 L6,-6 M-6,4 L6,0" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"/>
  <circle cy="12" r="7.5" fill="${c}" stroke="#fff" stroke-width="1.5"/><text y="15.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="11" fill="#fff">${label}</text></g></g>`}
 const bgCache=new Map();
@@ -712,7 +712,7 @@ async function grabFrames(video,times,onP){
  const out=[],w=200,h=Math.round(200*(video.videoHeight||3)/(video.videoWidth||4));
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
  for(let i=0;i<times.length;i++){
-  await new Promise(r=>{const done=()=>{video.removeEventListener('seeked',done);r()};video.addEventListener('seeked',done);video.currentTime=Math.max(0,times[i]-.03);setTimeout(done,1500)});
+  await new Promise(r=>{const done=()=>{video.removeEventListener('seeked',done);r()};video.addEventListener('seeked',done);video.currentTime=Math.max(0,times[i]-.03);setTimeout(done,800)});
   try{cx.drawImage(video,0,0,w,h);out.push({t:times[i],src:cv.toDataURL('image/jpeg',.7)})}catch(e){}
   onP&&onP(.7+.3*(i+1)/times.length);
  }
@@ -756,9 +756,10 @@ const domCount=p=>TRICKS.filter(t=>p.dom[t.id]).length;
 const ovr=p=>Math.min(99,40+Math.round(totalStars(p)*.85+domCount(p)*.9));
 const starsFor=(t,c)=>c>=t.goal[1]?3:c>=t.goal[0]?2:1;
 const SHIRT_D='M30 12 L14 22 L4 44 L20 52 L24 40 L24 92 L76 92 L76 40 L80 52 L96 44 L86 22 L70 12 Q50 26 30 12Z';
-const shirt=(kit,num='',cls='shirt')=>{const id='sh-'+kit.k;
- const pat=kit.pat==='sash'?`<polygon points="60,8 82,18 36,96 16,96" fill="${kit.band}"/>`:kit.pat==='stripe'?`<rect x="40" y="0" width="3" height="100" fill="#fff"/><rect x="43" y="0" width="14" height="100" fill="${kit.band}"/><rect x="57" y="0" width="3" height="100" fill="#fff"/>`:'';
- return`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="${SHIRT_D}"/></clipPath></defs><path d="${SHIRT_D}" fill="${kit.body}"/><g clip-path="url(#${id})">${pat}</g><path d="${SHIRT_D}" fill="none" stroke="${kit.k==='river'?'#c9c9c9':'#fff'}" stroke-width="3" stroke-linejoin="round"/><path d="M30 12 Q50 26 70 12" fill="none" stroke="${kit.k==='city'?'#1c2c5b':kit.k==='psg'?'#fff':'#e1232f'}" stroke-width="4"/>${num!==''?`<text x="50" y="76" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-style="italic" font-size="42" fill="${kit.num}" ${kit.k==='river'?'stroke="#fff" stroke-width="1.5"':kit.k==='city'?'stroke="#1c2c5b" stroke-width="1.5"':''}>${esc(num)}</text>`:''}</svg>`};
+let shN=0;
+const shirt=(kit,num='',cls='shirt')=>{const id='sh-'+kit.k+'-'+(++shN);
+ const pat=kit.pat==='sash'?`<polygon points="60,8 82,18 36,96 16,96" fill="${kit.band}"/>`:kit.pat==='vband'?`<rect x="33" y="0" width="34" height="100" fill="${kit.band}"/>`:kit.pat==='stripe'?`<rect x="40" y="0" width="3" height="100" fill="#fff"/><rect x="43" y="0" width="14" height="100" fill="${kit.band}"/><rect x="57" y="0" width="3" height="100" fill="#fff"/>`:'';
+ return`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="${SHIRT_D}"/></clipPath></defs><path d="${SHIRT_D}" fill="${kit.body}"/><g clip-path="url(#${id})">${pat}</g><path d="${SHIRT_D}" fill="none" stroke="${WHITE_KIT(kit)?'#c9c9c9':'#fff'}" stroke-width="3" stroke-linejoin="round"/><path d="M30 12 Q50 26 70 12" fill="none" stroke="${kit.collar||(kit.k==='city'?'#1c2c5b':kit.k==='psg'?'#fff':'#e1232f')}" stroke-width="4"/>${num!==''?`<text x="50" y="76" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-style="italic" font-size="42" fill="${kit.num}" ${kit.k==='river'?'stroke="#fff" stroke-width="1.5"':kit.k==='city'?'stroke="#1c2c5b" stroke-width="1.5"':''}>${esc(num)}</text>`:''}</svg>`};
 
 /* ---------- entrenamiento del día ---------- */
 const dayStr=off=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -802,16 +803,16 @@ function home(){
  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const pl=S.players.find(x=>x.id===b.dataset.p);go('map',{pid:b.dataset.p,tab:(pl&&pl.tab)||'pelota'})});
  const ap=$('addp');if(ap)ap.onclick=()=>{V.su=null;go('setup')};
  
- const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+ const code=()=>{const b=new TextEncoder().encode(JSON.stringify(S));let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)};
  $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code());toast('Código copiado. Pegalo en un mensaje para guardarlo.')}catch(e){$('bkTxt').value=code();toast('El código quedó en el recuadro: copialo a mano.')}};
- $('bkLoad').onclick=()=>{try{const x=JSON.parse(decodeURIComponent(escape(atob($('bkTxt').value.trim()))));if(!Array.isArray(x.players))throw 0;S=x;save();toast('Progreso recuperado.');render()}catch(e){toast('Ese código no es válido.')}};
+ $('bkLoad').onclick=()=>{try{const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('bkTxt').value.trim()),c=>c.charCodeAt(0))));if(!Array.isArray(x.players))throw 0;S=x;save();toast('Progreso recuperado.');render()}catch(e){toast('Ese código no es válido.')}};
 }
 
 function map(){
  const p=player(),D=daily(p),dt=TRICKS.find(t=>t.id===D.trick),sk=streakNow(p),[c1,c2]=pal(p);
  const goal=(ok,icon,txt,act)=>`<button class="goal ${ok?'ok':''}" ${act?`data-dgo="${act}"`:''} aria-label="${txt}${ok?', hecho':''}"><span class="gi">${ok?ic('check'):ic(icon)}</span><span>${txt}</span></button>`;
  app.innerHTML=`<div class="top">${backBtn('back','Cambiar de jugador')}<span class="row" style="gap:10px">${shirt(lookOf(p).kit,p.num??'','shirt" style="width:58px;height:58px')}<h1 style="font-size:clamp(40px,7vw,60px)">${esc(p.name)}</h1></span><span class="sp"></span>
- <button class="btn sm white round" id="vox" aria-pressed="${p.voice!==false}" aria-label="${p.voice!==false?'Apagar la voz':'Prender la voz'}" title="Voz del entrenador">${ic(p.voice!==false?'sound':'mute')}</button><button class="btn sm white" id="locker">${shirt(lookOf(p).kit,'','ic" style="width:30px;height:30px')} Vestuario</button><span class="card" style="padding:8px 16px;border-radius:18px;display:flex;gap:8px;align-items:center"><span class="stars" style="font-size:26px">★</span><b class="disp" style="font-size:32px">${totalStars(p)}</b></span></div>
+ <span class="row topr" style="gap:10px;flex-wrap:nowrap"><button class="btn sm white round" id="vox" aria-pressed="${p.voice!==false}" aria-label="${p.voice!==false?'Apagar la voz':'Prender la voz'}" title="Voz del entrenador">${ic(p.voice!==false?'sound':'mute')}</button><button class="btn sm white" id="locker" aria-label="Vestuario">${shirt(lookOf(p).kit,'','ic" style="width:30px;height:30px')} Vestuario</button><span class="card" style="padding:8px 16px;border-radius:18px;display:flex;gap:8px;align-items:center"><span class="stars" style="font-size:26px">★</span><b class="disp" style="font-size:32px">${totalStars(p)}</b></span></span></div>
  ${installBar()}<section class="card daily"><h2>Entrenamiento de hoy</h2>
   <div class="goals">${goal(D.practiced,'timer',`Entrenar ${p.practice} min`,'practice')}${goal(D.recorded,'cam',`Grabar ${dt.name}`,'trick')}${goal(D.improved,'star','Ganar una estrella','trick')}</div>
   <div class="streak" title="Días seguidos cumpliendo los 3">${sk?'<b>'+ic('flame','style="width:34px;height:34px"')+sk+'</b><small>'+(sk===1?'día seguido':'días seguidos')+'</small>':'<b>'+ic('flame','style="width:34px;height:34px"')+'</b><small>¡Empezá tu racha hoy!</small>'}</div></section>
@@ -827,7 +828,7 @@ function map(){
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{V.tab=b.dataset.tab;p.tab=V.tab;save();const y=scrollY;render();scrollTo(0,y)});
  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const id=b.dataset.n,set=setOf(id);if(b.classList.contains('locked')){toast(`Todavía no. Juntá ${set.unlock} estrellas en el nivel anterior para abrirlo.`);return}audioCtx();id.startsWith('x_')?go('drill',{xid:id}):go('game',{gid:id})});
  $('vox').onclick=()=>{p.voice=p.voice===false;save();render();if(p.voice)speak(pick(['¡Acá estoy! Te voy a ir guiando.','¡Voz prendida! Vamos, '+p.name+'.']));else stopSpeak()};
- app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked')){toast(`Todavía no. Juntá ${UNLOCK} estrellas en el nivel anterior para abrirlo.`);return}go('trick',{tid:b.dataset.t})});
+ app.querySelectorAll('.node[data-t]').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked')){toast(`Todavía no. Juntá ${UNLOCK} estrellas en el nivel anterior para abrirlo.`);return}go('trick',{tid:b.dataset.t})});
  app.querySelectorAll('[data-dgo]').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;if(b.dataset.dgo==='practice'){audioCtx();V.pEnd=null;go('practice',{tid:D.trick})}else go('trick',{tid:D.trick})});
 }
 
@@ -878,8 +879,9 @@ function locker(){
  lnu.oninput=()=>{lnu.value=lnu.value.replace(/\D/g,'').slice(0,2)};
  lnu.onchange=()=>{if(lnu.value!==''){p.num=String(+lnu.value);save();locker()}else lnu.value=p.num??''};
  $('delp').onclick=()=>{showModal(`<h2>¿Borrar a ${esc(p.name)}?</h2><p style="font-size:19px">Se pierden sus estrellas y récords. Esto no se puede deshacer.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn white" id="mNo">No, volver</button><button class="btn" id="mOk" style="background:var(--red);color:#fff;box-shadow:0 6px 0 var(--redD)">Sí, borrar</button></div>`,()=>{S.players=S.players.filter(x=>x.id!==p.id);save();V.pid=null;go('home')});$('mNo').onclick=closeModal;$('mNo').focus()};
- app.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{p.kit=b.dataset.kit;save();locker()});
- app.querySelectorAll('[data-stad]').forEach(b=>b.onclick=()=>{p.stad=b.dataset.stad;save();locker()});
+ const pickFx=(sel)=>{beep(660,.07,.15);setTimeout(()=>beep(990,.09,.15),70);const o=app.querySelector(sel);if(o){o.classList.add('popin')}};
+ app.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{p.kit=b.dataset.kit;save();locker();pickFx(`[data-kit="${p.kit}"]`)});
+ app.querySelectorAll('[data-stad]').forEach(b=>b.onclick=()=>{p.stad=b.dataset.stad;save();locker();pickFx(`[data-stad="${p.stad}"]`)});
  $('back').onclick=$('ready').onclick=()=>go('map');
 }
 
@@ -908,7 +910,7 @@ function setup(){
  app.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;if(k==='del')su.num=su.num.slice(0,-1);else if(k==='ok'){if(su.num!=='')step(1);return}else su.num=String(+((su.num.length>=2?'':su.num)+k));render()});
  app.querySelectorAll('[data-kit]').forEach(x=>x.onclick=()=>{su.kit=x.dataset.kit;render()});
  app.querySelectorAll('[data-stad]').forEach(x=>x.onclick=()=>{su.stad=x.dataset.stad;render()});
- const fin=$('fin');if(fin){whistle();confetti();if(!su.said){su.said=1;setTimeout(()=>{if(V.view==='setup')speak(DT.welcome(su.name))},900)}fin.onclick=()=>{const p=newPlayer(su.name.trim(),su.num,su.kit,su.stad);S.players.push(p);save();V.su=null;go('map',{pid:p.id})}}
+ const fin=$('fin');if(fin){if(!su.celebrated){su.celebrated=1;whistle();confetti()}if(!su.said){su.said=1;setTimeout(()=>{if(V.view==='setup')speak(DT.welcome(su.name))},900)}fin.onclick=()=>{const p=newPlayer(su.name.trim(),su.num,su.kit,su.stad);S.players.push(p);save();V.su=null;go('map',{pid:p.id})}}
 }
 
 let timer=null,wake=null;
@@ -979,7 +981,7 @@ async function analyze(file){
  Pg(.65,'Midiendo tu ritmo…');
  let hits=[],dur=video.duration||0,sum=null;
  if(audio){const d=detectHits(audio.data,audio.sr);hits=d.hits;dur=d.dur||dur;sum=summarize(hits,per);sum.durA=dur}
- const best=sum?sum.best:[],step=Math.max(1,Math.ceil(best.length/12)),times=best.filter((_,i)=>i%step===0).slice(0,12);
+ const best=sum?sum.best:[],step=Math.max(1,Math.ceil(best.length/8)),times=best.filter((_,i)=>i%step===0).slice(0,8);
  let pics=[];if(times.length&&video.videoWidth){Pg(.7,'Sacando fotos de tus toques…');pics=await grabFrames(video,times,v=>Pg(v))}
  Pg(1,'¡Listo!');
  V.res={count:t.metric==='auto'&&sum?sum.count:0,auto:t.metric==='auto'&&!!audio,hits,dur,sum,pics,url,noAudio:t.metric==='auto'&&!audio};
@@ -1338,7 +1340,7 @@ function game(){
   if(!(p.seen||(p.seen={}))[G.id]){p.seen[G.id]=1;save();coach(HELP[G.g],400)}};
  const countdown=start=>{const b=$('gb');let n=3;b.innerHTML=`<div class="gcount" id="gc">3</div>`;beep(760);const t=setInterval(()=>{n--;if(n>0){$('gc').textContent=n;beep(760)}else{clearInterval(t);beep(1200,.2);start()}},800);gTimers.push(t)};
  const clock=(ms,onEnd)=>{const t0=performance.now();const t=setInterval(()=>{const l=Math.max(0,ms-(performance.now()-t0)),e=$('gtime');if(e)e.textContent=Math.ceil(l/1000);if(l<=0){clearInterval(t);onEnd()}},100);gTimers.push(t)};
- const kit=lookOf(p).kit,riv=kit.k==='river'?'#1c2c5b':'#e1232f';
+ const kit=lookOf(p).kit,riv=kit.rival||(kit.k==='river'?'#1c2c5b':'#e1232f');
  const RUN={
   color:()=>{const COLS=[['rojo','#ff4d3a'],['azul','#2f7bff'],['amarillo','#f5c400'],['verde','#12b76a']];let ans=-1,lock=false,order=[0,1,2,3];
    const round=()=>{if(G.o.shuffle)order=order.sort(()=>Math.random()-.5);ans=Math.floor(Math.random()*4);let cue;

@@ -8,7 +8,7 @@
   "orientation": "any",
   "background_color": "#1fa356",
   "theme_color": "#1fa356",
-  "lang": "es",
+  "lang": "es-AR",
   "icons": [
     {
       "src": "icon-192.png",
@@ -21,7 +21,7 @@
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
