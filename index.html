@@ -254,6 +254,7 @@ details.more summary{cursor:pointer;font-size:18px;color:var(--soft);min-height:
 .opt{all:unset;cursor:pointer;display:grid;justify-items:center;gap:8px;padding:14px 8px;border-radius:22px;background:#f1f6f3;border:4px solid transparent;font:900 italic 24px/1 "Barlow Condensed";text-transform:uppercase;text-align:center}
 .opt.on{border-color:var(--yel);background:#fff8dc;box-shadow:0 6px 0 var(--yelD)}
 .opt:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.pboot{width:min(100%,140px);height:auto;aspect-ratio:46/28;filter:drop-shadow(0 4px 5px rgba(0,0,0,.2))}
 .pshirt{width:min(100%,130px);height:auto;aspect-ratio:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
 .pstad{width:100%;aspect-ratio:4/3;border-radius:16px;display:block}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -461,7 +462,8 @@ const KITS={
  miami:{k:'miami',name:'Inter Miami',body:'#f5b5c8',trim:'#231f20',shorts:'#231f20',sock:'#f5b5c8',band:'#231f20',num:'#231f20',acc:'#231f20',pat:'plain',collar:'#231f20',rival:'#1c2c5b',card:['#f7c6d4','#e48aa5','#b0526f']}};
 const WHITE_KIT=k=>k.body==='#f7f7f7';
 const STADS={potrero:{name:'Potrero'},barrio:{name:'Barrio'},monumental:{name:'Monumental'}};
-const lookOf=p=>({kit:KITS[p.kit]||KITS.river,stad:STADS[p.stad]?p.stad:'monumental'});
+const BOOTS={negro:{k:'negro',name:'Negros',body:'#151515',lace:'#ffd23f',edge:'#2c2c2c'},rosa:{k:'rosa',name:'Rosa',body:'#ff5fa2',lace:'#ffffff',edge:'#c2346f'},fluo:{k:'fluo',name:'Verde flúo',body:'#a6f22a',lace:'#38bdf8',edge:'#6fae0c'}};
+const lookOf=p=>({kit:{...(KITS[p.kit]||KITS.river),boot:BOOTS[p.boot]||BOOTS.negro},stad:STADS[p.stad]?p.stad:'monumental'});
 const TORSO=`M${H[0]-15},${H[1]+4} L${SH[0]-16},${SH[1]+3} Q${SH[0]},${SH[1]-7} ${SH[0]+14},${SH[1]+3} L${H[0]+15},${H[1]+4}Z`;
 const DEFS=`<defs><clipPath id="cTorso"><path d="${TORSO}"/></clipPath>
 <linearGradient id="gDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb8f0"/><stop offset="1" stop-color="#cdeefc"/></linearGradient>
@@ -514,9 +516,9 @@ function bootSide(ankle,toe,c,accent){
  const body=[q(-6,6),q(-8,-3),q(17,-4),q(21,0),q(12,5),q(2,8)];
  return`<polygon points="${pts(body)}" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`+ln(q(-3,1),q(11,-1),accent,2)+ln(q(-4,-5.5),q(-4,-7.5),'#555',2.2)+ln(q(10,-6),q(10,-8),'#555',2.2);
 }
-function leg(L,skin,shorts,sock,band,bootC){
+function leg(L,skin,shorts,sock,band,bootC,lace='#ffd23f'){
  const tp=toeOf(L.foot,L.toe||0);
- return ln(H,L.knee,skin,16)+ln(H,P(H,L.knee,.58),shorts,21)+ln(L.knee,L.foot,skin,13)+ln(P(L.knee,L.foot,.38),L.foot,sock,13.5)+ln(P(L.knee,L.foot,.40),P(L.knee,L.foot,.47),band,13.5,'','butt')+bootSide(L.foot,tp,bootC,'#ffd23f');
+ return ln(H,L.knee,skin,16)+ln(H,P(H,L.knee,.58),shorts,21)+ln(L.knee,L.foot,skin,13)+ln(P(L.knee,L.foot,.38),L.foot,sock,13.5)+ln(P(L.knee,L.foot,.40),P(L.knee,L.foot,.47),band,13.5,'','butt')+bootSide(L.foot,tp,bootC,lace);
 }
 function arm(sh,el,hd,skin,jersey){return ln(sh,el,skin,9)+ln(sh,P(sh,el,.55),jersey,12)+ln(el,hd,skin,8)+`<circle cx="${f1(hd[0])}" cy="${f1(hd[1])}" r="4.6" fill="${skin}"/>`}
 function kid(near,toe,u,look,num,farLeg,swing){
@@ -526,12 +528,12 @@ function kid(near,toe,u,look,num,farLeg,swing){
  const hc=[SH[0]+3,SH[1]-25];
  return ''
   + arm(SH,[SH[0]-18,SH[1]+22+sway],[SH[0]-30,SH[1]+40+sway],'#c9966f',dark)
-  + leg(farL,'#c9966f',sdark,'color-mix(in srgb,'+kit.sock+' 80%,#000)',kit.band,'#0b0b0b')
+  + leg(farL,'#c9966f',sdark,'color-mix(in srgb,'+kit.sock+' 80%,#000)',kit.band,'color-mix(in srgb,'+(kit.boot||BOOTS.negro).body+' 78%,#000)',(kit.boot||BOOTS.negro).lace)
   + `<path d="${TORSO}" fill="${color}" stroke="${color}" stroke-width="7" stroke-linejoin="round"/>`+pat
   + `<path d="M${SH[0]-16},${SH[1]+6} L${H[0]-15},${H[1]+2}" stroke="rgba(255,255,255,.55)" stroke-width="3"/>`
   + (num?`<text x="${H[0]-3}" y="${H[1]-16}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-style="italic" font-size="19" fill="${kit.num}" ${kit.k==='city'?'stroke="#1c2c5b" stroke-width=".8"':''}>${esc(num)}</text>`:'')
   + `<rect x="${H[0]-17}" y="${H[1]-3}" width="34" height="13" rx="5" fill="${kit.shorts}"/>`
-  + leg(nearL,'#e7b48a',kit.shorts,kit.sock,kit.band,'#111')
+  + leg(nearL,'#e7b48a',kit.shorts,kit.sock,kit.band,(kit.boot||BOOTS.negro).body,(kit.boot||BOOTS.negro).lace)
   + ln([SH[0]+2,SH[1]-2],[hc[0],hc[1]+12],'#e7b48a',10)
   + `<circle cx="${hc[0]}" cy="${hc[1]}" r="17" fill="#e7b48a"/>`
   + `<path d="M${hc[0]-17},${hc[1]+2} Q${hc[0]-18},${hc[1]-19} ${hc[0]+1},${hc[1]-19} Q${hc[0]+16},${hc[1]-18} ${hc[0]+17},${hc[1]-5} Q${hc[0]+8},${hc[1]-11} ${hc[0]-2},${hc[1]-8} Q${hc[0]-8},${hc[1]-2} ${hc[0]-10},${hc[1]+6}Z" fill="#3a2414"/>`
@@ -554,10 +556,10 @@ function sideFg(t,u,look,num){
 
 /* pierna vista desde arriba y atrás: media del equipo, canillera y rodilla, hacia el que mira */
 function legTop(k,s,r=0){return`<g transform="rotate(${(-r*.8).toFixed(0)}) scale(${s.toFixed(2)})"><path d="M-9,6 L-12,70 L12,70 L9,6Z" fill="#e9b48c"/><path d="M-9.5,4 L-11,40 L11,40 L9.5,4Z" fill="${k.sock}" stroke="rgba(0,0,0,.18)" stroke-width="1"/><rect x="-11.2" y="34" width="22.4" height="6" fill="${k.band}"/><path d="M-12,70 Q0,78 12,70 L13,90 L-13,90Z" fill="${k.shorts}"/></g>`}
-function shoeTop(p,label,c,k){const[x,y,r,l]=p,s=1+l*.2;
+function shoeTop(p,label,c,k){const[x,y,r,l]=p,s=1+l*.2,B=(k&&k.boot)||BOOTS.negro;
  return`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r.toFixed(0)})">${l>.05?`<path transform="translate(${f1(5*l)} ${f1(7*l)})" d="M-10,-13 C-11,-27 11,-27 10,-13 L9,14 C9,23 -9,23 -9,14Z" fill="rgba(0,0,0,${(.28*l).toFixed(2)})"/>`:''}
- ${k?legTop(k,s,r):''}<g transform="scale(${s.toFixed(2)})" opacity="${(1-l*.3).toFixed(2)}"><path d="M-10,-13 C-11,-27 11,-27 10,-13 L9,14 C9,23 -9,23 -9,14Z" fill="#111" stroke="#2c2c2c" stroke-width="1.2"/>
- <path d="M-6,-8 L6,-12 M-6,-2 L6,-6 M-6,4 L6,0" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"/>
+ ${k?legTop(k,s,r):''}<g transform="scale(${s.toFixed(2)})" opacity="${(1-l*.3).toFixed(2)}"><path d="M-10,-13 C-11,-27 11,-27 10,-13 L9,14 C9,23 -9,23 -9,14Z" fill="${B.body}" stroke="${B.edge}" stroke-width="1.2"/>
+ <path d="M-6,-8 L6,-12 M-6,-2 L6,-6 M-6,4 L6,0" stroke="${B.lace}" stroke-width="2" stroke-linecap="round"/>
  <circle cy="12" r="7.5" fill="${c}" stroke="#fff" stroke-width="1.5"/><text y="15.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="11" fill="#fff">${label}</text></g></g>`}
 const bgCache=new Map();
 function topBg(t,stad){const key=t.id+stad;if(bgCache.has(key))return bgCache.get(key);
@@ -870,6 +872,7 @@ function locker(){
  app.innerHTML=`<div class="top">${backBtn('back','Volver')}<h1 style="font-size:clamp(40px,7vw,64px)">Vestuario</h1></div>
  <section class="card jersey" style="--c1:${L.kit.card[0]};--c2:${L.kit.card[1]};--c3:${L.kit.card[2]}">${shirt(L.kit,p.num??'','jshirt')}<div class="jf"><label>Nombre<input id="lnm" maxlength="12" value="${esc(p.name)}"></label><label>Número<input id="lnu" inputmode="numeric" maxlength="2" value="${esc(p.num??'')}"></label><small>Tocá para cambiarlos</small></div></section>
  <section class="card" style="margin-top:20px"><h2>Tu camiseta</h2><div class="pick">${Object.values(KITS).map(k=>`<button class="opt ${L.kit.k===k.k?'on':''}" data-kit="${k.k}" aria-pressed="${L.kit.k===k.k}">${shirt(k,p.num??'','pshirt')}<span>${k.name}</span></button>`).join('')}</div></section>
+ <section class="card" style="margin-top:20px"><h2>Tus botines</h2><div class="pick">${Object.values(BOOTS).map(bt=>`<button class="opt ${L.kit.boot.k===bt.k?'on':''}" data-boot="${bt.k}" aria-pressed="${L.kit.boot.k===bt.k}"><svg class="pboot" viewBox="-4 2 46 28" aria-hidden="true">${bootSide([12,14],[27,14],bt.body,bt.lace)}</svg><span>${bt.name}</span></button>`).join('')}</div></section>
  <section class="card" style="margin-top:20px"><h2>Tu cancha</h2><div class="pick">${Object.keys(STADS).map(sk=>`<button class="opt ${L.stad===sk?'on':''}" data-stad="${sk}" aria-pressed="${L.stad===sk}"><svg class="pstad" viewBox="${boxFor(demo)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${frame(demo,thumbU(demo),{kit:L.kit,stad:sk},p.num)}</svg><span>${STADS[sk].name}</span></button>`).join('')}</div></section>
  <button class="btn big" id="ready" style="margin-top:22px">${ic('check')} ¡Listo!</button>
  <p class="center" style="color:#fff;margin-top:12px;font-size:15px">Camisetas con los colores de cada equipo, sin escudos.</p>
@@ -881,6 +884,7 @@ function locker(){
  $('delp').onclick=()=>{showModal(`<h2>¿Borrar a ${esc(p.name)}?</h2><p style="font-size:19px">Se pierden sus estrellas y récords. Esto no se puede deshacer.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn white" id="mNo">No, volver</button><button class="btn" id="mOk" style="background:var(--red);color:#fff;box-shadow:0 6px 0 var(--redD)">Sí, borrar</button></div>`,()=>{S.players=S.players.filter(x=>x.id!==p.id);save();V.pid=null;go('home')});$('mNo').onclick=closeModal;$('mNo').focus()};
  const pickFx=(sel)=>{beep(660,.07,.15);setTimeout(()=>beep(990,.09,.15),70);const o=app.querySelector(sel);if(o){o.classList.add('popin')}};
  app.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{p.kit=b.dataset.kit;save();locker();pickFx(`[data-kit="${p.kit}"]`)});
+ app.querySelectorAll('[data-boot]').forEach(b=>b.onclick=()=>{p.boot=b.dataset.boot;save();locker();pickFx(`[data-boot="${p.boot}"]`)});
  app.querySelectorAll('[data-stad]').forEach(b=>b.onclick=()=>{p.stad=b.dataset.stad;save();locker();pickFx(`[data-stad="${p.stad}"]`)});
  $('back').onclick=$('ready').onclick=()=>go('map');
 }
