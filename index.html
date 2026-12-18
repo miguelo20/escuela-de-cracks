@@ -123,6 +123,12 @@ background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 10px 0 var(-
 .stepnav{display:flex;gap:12px;justify-content:center}
 .lvup{margin:14px 0;padding:16px;border-radius:20px;background:var(--zc);color:#fff;display:grid;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.18)}.lvup b{font:900 italic 36px/1 "Barlow Condensed";text-transform:uppercase}.lvup span{font-size:18px}
 .rec-chip{padding:6px 14px;border-radius:18px;display:grid;justify-items:center;line-height:1}.rec-chip small{font-size:13px;color:var(--soft)}.rec-chip b{font-size:34px;color:var(--blue)}
+.instbar{display:flex;align-items:center;gap:14px;background:#fff;border:4px solid var(--yel);border-radius:24px;padding:12px 14px;margin-bottom:18px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.instbar .ib-ic{flex:none;width:52px;height:52px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;transform:rotate(90deg)}
+.instbar .ib-tx{flex:1;display:grid;gap:2px;font-size:16px;color:var(--soft)}.instbar .ib-tx>b{font:900 italic 26px/1 "Barlow Condensed";text-transform:uppercase;color:var(--ink)}.instbar .ib-tx span b{color:var(--ink)}
+.instbar .ib-x{all:unset;cursor:pointer;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:900 30px/1 Nunito;color:var(--soft)}
+.instbar .ib-x:focus-visible{outline:4px solid var(--blue)}
+@media(max-width:600px){.instbar{flex-wrap:wrap}.instbar .ib-tx{min-width:60%}}
 .tip{display:flex;gap:12px;align-items:flex-start;border-radius:20px;padding:14px 16px;margin-top:14px;font-size:18px;text-align:left}
 .tip.ojo{background:#fff4d1}.tip.crk{background:#e4f0ff}
 .tip .ti{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff}
@@ -680,6 +686,7 @@ function markDaily(p,key){const D=daily(p);if(D[key])return false;D[key]=true;
 function render(){
  stopAnims();stopSpeak();clearInterval(timer);
  ({home,map,trick:trickView,practice,record,result,locker,setup})[V.view]();
+ wireInstall();
  window.scrollTo(0,0);
 }
 function go(view,extra={}){Object.assign(V,extra,{view});render()}
@@ -694,7 +701,7 @@ function home(){
   <div class="stats">${LEVELS.map(L=>`<div><b>${lvlStars(p,L.n)}</b>${L.name}</div>`).join('')}</div>
   <div class="today">Hoy: ${dailyN(D)} de 3 ${sk?`· ${ic('flame','style="vertical-align:-3px;color:#ffd23f"')} ${sk} ${sk===1?'día':'días'}`:''}</div></button>`}).join('')}
  ${S.players.length<MAXP?`<button class="pcard addp" id="addp" aria-label="Crear un jugador nuevo"><span class="plus">+</span><div class="nm" style="font-size:40px">Nuevo jugador</div></button>`:''}</div>
- ${installEvt?`<p class="center" style="margin-top:34px"><button class="btn blue" id="inst">${ic('next')} Instalar la app en esta tablet</button></p>`:''}
+ <div style="max-width:760px;margin:30px auto 0">${installBar()}</div>
  <details class="card" style="margin-top:44px;max-width:640px;margin-inline:auto"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)">Para grandes: copia de seguridad del progreso</summary>
  <p class="muted" style="font-weight:700">El progreso vive solo en esta tablet. Copiá el código y guardalo en un mensaje para recuperarlo o pasarlo a otra tablet.</p>
  <button class="btn sm blue" id="bkCopy">Copiar código</button>
@@ -702,7 +709,7 @@ function home(){
  <button class="btn sm white" id="bkLoad" style="margin-top:8px">Recuperar con este código</button></details>`;
  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('map',{pid:b.dataset.p}));
  const ap=$('addp');if(ap)ap.onclick=()=>{V.su=null;go('setup')};
- const ib=$('inst');if(ib)ib.onclick=async()=>{try{installEvt.prompt();await installEvt.userChoice}catch(e){}installEvt=null;render()};
+ 
  const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
  $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code());toast('Código copiado. Pegalo en un mensaje para guardarlo.')}catch(e){$('bkTxt').value=code();toast('El código quedó en el recuadro: copialo a mano.')}};
  $('bkLoad').onclick=()=>{try{const x=JSON.parse(decodeURIComponent(escape(atob($('bkTxt').value.trim()))));if(!Array.isArray(x.players))throw 0;S=x;save();toast('Progreso recuperado.');render()}catch(e){toast('Ese código no es válido.')}};
@@ -713,7 +720,7 @@ function map(){
  const goal=(ok,icon,txt,act)=>`<button class="goal ${ok?'ok':''}" ${act?`data-dgo="${act}"`:''} aria-label="${txt}${ok?', hecho':''}"><span class="gi">${ok?ic('check'):ic(icon)}</span><span>${txt}</span></button>`;
  app.innerHTML=`<div class="top">${backBtn('back','Cambiar de jugador')}<span class="row" style="gap:10px">${shirt(lookOf(p).kit,p.num??'','shirt" style="width:58px;height:58px')}<h1 style="font-size:clamp(40px,7vw,60px)">${esc(p.name)}</h1></span><span class="sp"></span>
  <button class="btn sm white" id="locker">${shirt(lookOf(p).kit,'','ic" style="width:30px;height:30px')} Vestuario</button><span class="card" style="padding:8px 16px;border-radius:18px;display:flex;gap:8px;align-items:center"><span class="stars" style="font-size:26px">★</span><b class="disp" style="font-size:32px">${totalStars(p)}</b></span></div>
- <section class="card daily"><h2>Entrenamiento de hoy</h2>
+ ${installBar()}<section class="card daily"><h2>Entrenamiento de hoy</h2>
   <div class="goals">${goal(D.practiced,'timer',`Entrenar ${p.practice} min`,'practice')}${goal(D.recorded,'cam',`Grabar ${dt.name}`,'trick')}${goal(D.improved,'star','Ganar una estrella','trick')}</div>
   <div class="streak" title="Días seguidos cumpliendo los 3">${'<b>'+ic('flame','style="width:34px;height:34px"')+sk+'</b>'}<small>${sk===1?'día seguido':'días seguidos'}</small></div></section>
  ${LEVELS.map(L=>{const open=unlocked(p,L.n),ts=TRICKS.filter(t=>t.lvl===L.n);
@@ -795,7 +802,7 @@ function setup(){
  <div class="su">${first&&su.i===0?`<p class="bigmsg">¡Hola, crack! Armemos tu jugador.</p>`:''}
  <div class="dots" aria-label="Paso ${su.i+1} de 5">${Q.map((_,j)=>`<i class="${j===su.i?'on':''}"></i>`).join('')}</div>
  ${su.i<4?`${shirt(K,su.num,'prev')}<div class="q">${su.i===1&&su.num?`Número ${esc(su.num)}`:Q[su.i]}</div>`:`<div class="q">¡Bienvenido a la cancha!</div>`}
- ${body}${card}
+ ${body}${card}${su.i===4?`<div style="margin-top:22px;text-align:left">${installBar()}</div>`:''}
  <div class="nav">${su.i<4?`<button class="btn big" id="nx" ${can?'':'disabled'}>${ic('next')} Siguiente</button>`:`<button class="btn big" id="fin">${ic('check')} ¡A jugar!</button>`}</div></div>`;
  const step=d=>{su.i+=d;render()};
  const b=$('back');if(b)b.onclick=()=>{if(su.i>0)step(-1);else{V.su=null;go('home')}};
@@ -991,7 +998,14 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').innerHTML)closeModal()});
 /* instalar como app (solo cuando se abre desde su propia página, no dentro de Claude) */
 let installEvt=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(V.view==='home')render()});
+const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
+const canInstall=()=>(location.protocol==='https:'||location.hostname==='localhost')&&self===top&&!isApp()&&!S.noInst;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(['home','map'].includes(V.view)||(V.view==='setup'&&V.su&&V.su.i===4))render()});
+addEventListener('appinstalled',()=>{installEvt=null;S.noInst=1;save();const b=$('instbar');if(b)b.remove();toast('¡Listo! Ya tenés la app en la pantalla de inicio.')});
+function installBar(){if(!canInstall())return'';
+ return`<div class="instbar" id="instbar"><span class="ib-ic">${ic('next')}</span><div class="ib-tx"><b>Instalá la app en esta tablet</b><span>${installEvt?'Así la abrís con un toque, como un juego.':'Tocá ⋮ arriba a la derecha de Chrome y elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.'}</span></div>${installEvt?`<button class="btn sm" id="instGo">Instalar</button>`:''}<button class="ib-x" id="instNo" aria-label="No mostrar más">×</button></div>`}
+function wireInstall(){const g=$('instGo');if(g)g.onclick=async()=>{try{installEvt.prompt();const r=await installEvt.userChoice;if(r&&r.outcome==='accepted'){S.noInst=1;save()}}catch(e){}installEvt=null;render()};
+ const n=$('instNo');if(n)n.onclick=()=>{S.noInst=1;save();$('instbar').remove()}}
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 const hot=window.claude?.hot;
