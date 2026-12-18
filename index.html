@@ -630,8 +630,18 @@ function pickVoice(){try{const vs=esVoices();if(!vs.length)return;
  bestVoice=vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
 /* lee de a una frase: pausas naturales y evita que algunos Android corten los textos largos */
+const trickSay=t=>t.name+'. '+t.steps.map((s,i)=>`Paso ${i+1}: ${s}`).join(' ')+' Ojo: '+t.ojo;
+const drillSay=it=>`${it.name}. ${it.tip} En treinta segundos contá tus ${it.unit}.`;
+const SETUP_SAY=['Escribí tu nombre','Tocá los números para elegir tu número de camiseta','Elegí tu camiseta','Elegí tu cancha'];
+/* frases grabadas: cada audio se llama voz/<clave>.mp3; si no está, habla la voz de la tablet */
+const vozKey=t=>{let h=5381;for(const c of t.trim().normalize('NFC'))h=((h*33)^c.codePointAt(0))>>>0;return h.toString(36)};
+const VOZ_OK=new Set([]);
+let curClip=null;
+function vozTexts(){return[...TRICKS.map(trickSay),...XEX.map(drillSay),...SETUP_SAY,'¡Bienvenido a la cancha! ¡A jugar!','¡Bien ahí, crack! Acá está tu DT.',
+ ...Object.values(DT).map(f=>f()),'¡Preparate! Arrancamos.','¡Cambiá de pierna!','¡Derecha!','¡Izquierda!','¡Diez segundos más!','¡Tiempo! Anotá cuántos hiciste.']}
 async function speak(text){
  if(!text)return;
+ const vk=vozKey(text);if(VOZ_OK.has(vk)){try{stopSpeak();curClip=new Audio('voz/'+vk+'.mp3');await curClip.play();return}catch(e){}}
  if(tts){try{await tts.speak(text,{language:'es'});return}catch(e){try{await tts.speak(text);return}catch(e2){}}}
  try{const sy=window.speechSynthesis;sy.cancel();if(!bestVoice)pickVoice();
   const parts=text.replace(/\s+/g,' ').match(/[^.!?¡¿]*[¡¿]?[^.!?]*[.!?]+|[^.!?]+$/g)||[text];
@@ -643,19 +653,12 @@ const voiceOn=()=>{const p=player();return !p||p.voice!==false};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function coach(text,delay=0){if(!voiceOn()||!text)return;setTimeout(()=>speak(text),delay)}
 const DT={
- start:(n,m,t)=>pick([`¡Vamos, ${n}! ${m} minutos de ${t}. ¡A la cancha!`,`¡Arrancamos! ${m} minutos de ${t}. Dejá la tablet y metele.`,`¡A entrenar, ${n}! Te aviso cuando termine.`]),
- half:n=>pick([`¡Vas por la mitad, ${n}! Seguí así.`,'¡Mitad del entrenamiento! No aflojes.','¡Muy bien! Ya vas por la mitad.']),
- last:()=>pick(['¡Último minuto! ¡Metele que se termina!','¡Queda un minuto! Dale con todo.']),
- end:()=>pick(['¡Terminó el entrenamiento! Ahora grabá tu intento.','¡Pitazo final! Vení a grabar lo que te sale.']),
- count:(c,u,st)=>c===0?'Esta vez no conté ninguno. Probá de nuevo, cerca de la tablet.':`¡Hiciste ${c} ${c===1?u.replace(/s$/,''):u}! ${st===3?'¡Tres estrellas! ¡Sos un crack!':st===2?'¡Dos estrellas! ¡Muy bien!':'¡Una estrella! Cada día un poquito más.'}`,
- star:(n,k)=>pick([`¡Golazo, ${n}! Ganaste ${k===1?'una estrella':k+' estrellas'}.`,`¡Bien ahí! ${k===1?'Una estrella nueva':k+' estrellas nuevas'} para vos.`]),
- record:n=>pick([`¡Récord nuevo, ${n}! Superaste tu marca.`,'¡Récord! Nunca habías hecho tantos.']),
- saved:()=>pick(['Guardado. ¡Mañana más!','Listo, guardado. Cada día un poquito.']),
- daily:n=>`¡Cumpliste el entrenamiento de hoy, ${n}! ¡Sos un crack!`,
- level:L=>`¡Se abrió el nivel ${L.n}, ${L.name}! Trucos nuevos te esperan.`,
- welcome:n=>`¡Bienvenido a la cancha, ${n}! ¡A jugar!`
+ start:()=>'¡A entrenar! Dejá la tablet y metele. Te aviso cuando termine.',
+ half:()=>'¡Vas por la mitad! Seguí así.',
+ last:()=>'¡Último minuto! ¡Metele que se termina!',
+ end:()=>'¡Terminó el entrenamiento! Ahora grabá tu intento.'
 };
-function stopSpeak(){try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function stopSpeak(){try{curClip&&curClip.pause()}catch(e){}curClip=null;try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
 /* ============ ANÁLISIS DEL VIDEO (todo en la tablet) ============ */
 async function decodeAudio(file,onP){
@@ -834,7 +837,7 @@ function map(){
  $('back').onclick=()=>go('home',{pid:null});$('locker').onclick=()=>go('locker');
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{V.tab=b.dataset.tab;p.tab=V.tab;save();const y=scrollY;render();scrollTo(0,y)});
  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const id=b.dataset.n,set=setOf(id);if(b.classList.contains('locked')){toast(`Todavía no. Juntá ${set.unlock} estrellas en el nivel anterior para abrirlo.`);return}audioCtx();id.startsWith('x_')?go('drill',{xid:id}):go('game',{gid:id})});
- $('vox').onclick=()=>{p.voice=p.voice===false;save();render();if(p.voice)speak(pick(['¡Acá estoy! Te voy a ir guiando.','¡Voz prendida! Vamos, '+p.name+'.']));else stopSpeak()};
+ $('vox').onclick=()=>{p.voice=p.voice===false;save();render();if(!p.voice)stopSpeak()};
  app.querySelectorAll('.node[data-t]').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked')){toast(`Todavía no. Juntá ${UNLOCK} estrellas en el nivel anterior para abrirlo.`);return}go('trick',{tid:b.dataset.t})});
  app.querySelectorAll('[data-dgo]').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;if(b.dataset.dgo==='practice'){audioCtx();V.pEnd=null;go('practice',{tid:D.trick})}else go('trick',{tid:D.trick})});
 }
@@ -864,12 +867,12 @@ function trickView(){
  $('prev').onclick=()=>jump(cur-1);$('nxt').onclick=()=>jump(cur+1);
  $('slow').onclick=()=>{st.speed=st.speed===1?.35:1;$('slow').innerHTML=ic('slow')+(st.speed===1?' Lento':' Normal')};
  $('pause').onclick=()=>setPause(!st.paused);
- $('say').onclick=()=>speak(t.name+'. '+t.steps.map((s,i)=>`Paso ${i+1}: ${s}`).join(' ')+' Ojo: '+t.ojo);
+ $('say').onclick=()=>speak(trickSay(t));
  $('back').onclick=()=>go('map');
  $('go').onclick=()=>{audioCtx();V.pEnd=null;go('practice')};
  $('rec').onclick=()=>go('record');
- $('dom').onclick=()=>{const lv0=openLv(p);p.dom[t.id]=!p.dom[t.id];if(p.dom[t.id]){p.stars[t.id]=Math.max(p.stars[t.id]||0,1);cheer();confetti()}save();render();const m=lvUpMsg(p,lv0);if(m){coach(DT.level(LEVELS[openLv(p)-1]),500)}if(m)showModal(m+'<button class="btn big" id="mOk" style="margin-top:14px">¡Vamos!</button>',()=>go('map'))};
- if(!(p.seen||(p.seen={}))[t.id]){p.seen[t.id]=1;save();setTimeout(()=>{if(V.view==='trick'&&V.tid===t.id&&voiceOn())speak(t.name+'. '+t.steps.map((s,i)=>`Paso ${i+1}: ${s}`).join(' '))},500)}
+ $('dom').onclick=()=>{const lv0=openLv(p);p.dom[t.id]=!p.dom[t.id];if(p.dom[t.id]){p.stars[t.id]=Math.max(p.stars[t.id]||0,1);cheer();confetti()}save();render();const m=lvUpMsg(p,lv0);if(m){}if(m)showModal(m+'<button class="btn big" id="mOk" style="margin-top:14px">¡Vamos!</button>',()=>go('map'))};
+ 
 }
 
 function voicePicker(){const box=$('voxl');if(!box)return;const vs=esVoices();
@@ -877,7 +880,7 @@ function voicePicker(){const box=$('voxl');if(!box)return;const vs=esVoices();
  if(!vs.length){box.innerHTML='<p class="muted">Esta tablet no tiene voces en español todavía.</p>';return}
  const cur=bestVoice&&bestVoice.name;
  box.innerHTML=vs.slice(0,10).map((v,i)=>`<button class="vopt ${v.name===cur?'on':''}" data-vi="${i}">${ic('sound')}<span><b>${esc(v.name.replace(/^(Google|Microsoft)\s*/,'').slice(0,40))}</b><small>${esc(v.lang)}</small></span></button>`).join('')+`<p class="muted" style="margin-top:10px">Tocá una para escucharla. ${vs.length<2?'Esta tablet tiene una sola voz en español. ':''}Para más voces: Ajustes de Android → Salida de texto a voz → Google → Instalar datos de voz → Español.</p>`;
- box.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.vi];S.voiceName=v.name;save();bestVoice=v;voicePicker();speak(pick(['¡Vamos, a la cancha! Acá está tu DT.','¡Esa! Tocala, pasala y metele.','¡Bien ahí, crack! Seguimos.']))});}
+ box.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.vi];S.voiceName=v.name;save();bestVoice=v;voicePicker();speak('¡Bien ahí, crack! Acá está tu DT.')});}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{if(V.view==='locker')voicePicker()})}catch(e){}
 function locker(){
  const p=player(),L=lookOf(p),demo=TRICKS.find(t=>t.id==='dominadas');
@@ -906,7 +909,7 @@ function locker(){
 function setup(){
  const su=V.su||(V.su={i:0,name:'',num:'',kit:'river',stad:'barrio'}),first=!S.players.length,K=KITS[su.kit];
  const Q=['¿Cómo te llamás?','Elegí tu número','¿De qué equipo es tu camiseta?','¿Dónde jugás?','¡Listo!'];
- const say=['Escribí tu nombre','Tocá los números para elegir tu número de camiseta','Elegí tu camiseta','Elegí tu cancha',''];
+ const say=[...SETUP_SAY,''];
  let body='';
  if(su.i===0)body=`<input class="nmi" id="nm" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Tu nombre" placeholder="Tu nombre" value="${esc(su.name)}">`;
  if(su.i===1)body=`<div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" aria-label="Borrar">⌫</button><button data-k="0">0</button><button data-k="ok" aria-label="Siguiente" style="background:var(--yel)">✓</button></div>`;
@@ -922,13 +925,13 @@ function setup(){
  <div class="nav">${su.i<4?`<button class="btn big" id="nx" ${can?'':'disabled'}>${ic('next')} Siguiente</button>`:`<button class="btn big" id="fin">${ic('check')} ¡A jugar!</button>`}</div></div>`;
  const step=d=>{su.i+=d;render()};
  const b=$('back');if(b)b.onclick=()=>{if(su.i>0)step(-1);else{V.su=null;go('home')}};
- $('say').onclick=()=>speak(su.i<4?say[su.i]:'¡Bienvenido a la cancha, '+su.name+'!');
+ $('say').onclick=()=>speak(su.i<4?say[su.i]:'¡Bienvenido a la cancha! ¡A jugar!');
  const nx=$('nx');if(nx)nx.onclick=()=>{if(su.i===0&&!su.name.trim())return;if(su.i===1&&su.num==='')return;step(1)};
  const nm=$('nm');if(nm){nm.oninput=()=>{su.name=nm.value.replace(/[<>]/g,'').slice(0,12);$('nx').disabled=!su.name.trim()};nm.onkeydown=e=>{if(e.key==='Enter'&&su.name.trim())step(1)};if(su.i===0&&!matchMedia('(pointer:coarse)').matches)nm.focus()}
  app.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;if(k==='del')su.num=su.num.slice(0,-1);else if(k==='ok'){if(su.num!=='')step(1);return}else su.num=String(+((su.num.length>=2?'':su.num)+k));render()});
  app.querySelectorAll('[data-kit]').forEach(x=>x.onclick=()=>{su.kit=x.dataset.kit;render()});
  app.querySelectorAll('[data-stad]').forEach(x=>x.onclick=()=>{su.stad=x.dataset.stad;render()});
- const fin=$('fin');if(fin){if(!su.celebrated){su.celebrated=1;whistle();confetti()}if(!su.said){su.said=1;setTimeout(()=>{if(V.view==='setup')speak(DT.welcome(su.name))},900)}fin.onclick=()=>{const p=newPlayer(su.name.trim(),su.num,su.kit,su.stad);S.players.push(p);save();V.su=null;go('map',{pid:p.id})}}
+ const fin=$('fin');if(fin){if(!su.celebrated){su.celebrated=1;whistle();confetti()}fin.onclick=()=>{const p=newPlayer(su.name.trim(),su.num,su.kit,su.stad);S.players.push(p);save();V.su=null;go('map',{pid:p.id})}}
 }
 
 let timer=null,wake=null;
@@ -944,10 +947,10 @@ function practice(){
  const tick=()=>{const r=Math.max(0,end-Date.now()),m=Math.floor(r/60000),s=Math.floor(r/1000)%60;
   const c=$('clock');if(c)c.textContent=m+':'+String(s).padStart(2,'0');const a=$('arc');if(a)a.setAttribute('stroke-dashoffset',(553*(1-r/total)).toFixed(1));
   if(!V.pSaid)V.pSaid={};const el=total-r;
-  if(!V.pSaid.half&&total>=120000&&el>=total/2&&r>60000){V.pSaid.half=1;coach(DT.half(p.name))}
+  if(!V.pSaid.half&&total>=120000&&el>=total/2&&r>60000){V.pSaid.half=1;coach(DT.half())}
   if(!V.pSaid.last&&total>90000&&r<=60000&&r>0){V.pSaid.last=1;coach(DT.last())}
   if(r<=0){whistle();rel();markDaily(p,'practiced');V.pSaid=null;go('record');coach(DT.end(),1300)}};
- if(!V.pSaid){V.pSaid={};coach(DT.start(p.name,p.practice,t.name),400)}
+ if(!V.pSaid){V.pSaid={};coach(DT.start(),400)}
  timer=setInterval(tick,500);tick();
  $('done').onclick=()=>{V.pSaid=null;if(end-Date.now()<=total/2)markDaily(p,'practiced');rel();go('record')};
  $('back').onclick=()=>{rel();V.pSaid=null;go('trick')};
@@ -1053,7 +1056,7 @@ function result(){
  const p=player(),t=trick(),R=V.res||{count:0,hits:[],pics:[],dur:0},c2=pal(p)[1];
  if(R.checks==null)R.checks=t.check.map(()=>false);
  R.st=stats(t,R.sum);const A=advice(t,R,p);const manual=t.metric!=='auto'||R.manual||R.noAudio;
- if(!R.said&&!manual){R.said=1;coach(DT.count(R.count,t.unit,starsFor(t,R.count)),600)}
+
  app.innerHTML=`<div class="top">${backBtn()}<h1 style="font-size:clamp(38px,6vw,60px)">${esc(t.name)}</h1></div>
  <div class="tv"><div class="card score">
   <div class="lab">${esc(t.unit[0].toUpperCase()+t.unit.slice(1))}</div>
@@ -1101,7 +1104,7 @@ function result(){
   p.log.push({d:today(),t:t.id,c:R.count,k:R.checks.filter(Boolean).length,...(R.auto&&R.sum?{a:R.sum.count}:{})});if(p.log.length>300)p.log.shift();
   const D=daily(p),was=dailyDone(D);if(t.id===D.trick)markDaily(p,'recorded');if(n>prevS||R.count>prevB)markDaily(p,'improved');const nowDone=!was&&dailyDone(D);save();
   const win=n>prevS||R.count>prevB||nowDone;if(win){cheer();confetti()}
-  {const nl=openLv(p);coach(nl>lv0?DT.level(LEVELS[nl-1]):n>prevS?DT.star(p.name,n-prevS):R.count>prevB&&prevB>0?DT.record(p.name):nowDone?DT.daily(p.name):DT.saved(),700)}
+  
   if(R.url)URL.revokeObjectURL(R.url);V.res=null;
   showModal(`<h2>${n>prevS?`¡Ganaste ${n-prevS} estrella${n-prevS>1?'s':''}!`:R.count>prevB&&prevB>0?'¡Récord nuevo!':'¡Guardado!'}</h2>
    <p class="stars pop" style="font-size:72px;margin:10px 0">${[0,1,2].map(i=>`<span class="${i<p.stars[t.id]?'':'off'}">★</span>`).join('')}</p>
@@ -1289,7 +1292,7 @@ function saveScore(p,it,c,extra=''){
  const D=daily(p),was=dailyDone(D);if(n>prevS||c>prevB&&prevB>0)markDaily(p,'improved');const nowDone=!was&&dailyDone(D);save();
  const win=n>prevS||c>prevB;if(win){cheer();confetti()}
  const nl=openLvIn(p,set),lvMsg=nl>lv0?(L=>`<div class="lvup" style="--zc:${L.color}"><b>¡Se abrió el nivel ${L.n}!</b><span>${esc(L.name)}: ${set.items.filter(t=>t.lvl===L.n).length} desafíos nuevos.</span></div>`)(set.levels[nl-1]):'';
- coach(nl>lv0?`¡Se abrió el nivel ${nl}, ${set.levels[nl-1].name}!`:n>prevS?DT.star(p.name,n-prevS):c>prevB&&prevB>0?DT.record(p.name):DT.saved(),500);
+
  showModal(`<h2>${n>prevS?`¡Ganaste ${n-prevS} estrella${n-prevS>1?'s':''}!`:c>prevB&&prevB>0?'¡Récord nuevo!':'¡Guardado!'}</h2>
   <p class="disp" style="font-size:84px;color:var(--blue);margin:4px 0">${c}</p><p style="margin:0;font-size:18px">${esc(it.unit)}${extra}</p>
   <p class="stars pop" style="font-size:64px;margin:8px 0">${[0,1,2].map(i=>`<span class="${i<p.stars[it.id]?'':'off'}">★</span>`).join('')}</p>
@@ -1314,13 +1317,13 @@ function drill(){
  const showInfo=()=>{$('dp').innerHTML=`${it.need?`<div class="need">${TABIC.sin} Necesitás: ${esc(it.need)}</div>`:''}<p style="font-size:21px;margin:4px 0 0">${esc(it.tip)}</p>
   <p class="muted" style="margin:4px 0 0">En 30 segundos contá tus <b>${esc(it.unit)}</b>.</p>${goalTxt}
   <button class="btn big" id="dgo">${ic('timer')} ¡Empezar!</button><button class="btn link" id="dsay">${ic('sound')} Escuchar</button>`;
-  $('dgo').onclick=start;$('dsay').onclick=()=>speak(`${it.name}. ${it.tip} En treinta segundos contá tus ${it.unit}.`)};
+  $('dgo').onclick=start;$('dsay').onclick=()=>speak(drillSay(it))};
  const start=()=>{audioCtx();S2.phase='ready';S2.left=3000;S2.said={};S2.side=0;S2.calls=0;
   try{navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}
   $('dp').innerHTML=`<div class="dph" id="dph">¡Preparate!</div><div class="dring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#e9efeb" stroke-width="16"/><circle id="darc" cx="100" cy="100" r="86" fill="none" stroke="${L.color}" stroke-width="16" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="540" stroke-dashoffset="0"/></svg><b id="dsec">3</b></div>
    <p class="muted" style="margin:0;font-size:18px" id="dhint">Contá en voz alta: ${esc(it.unit)}.</p><button class="btn white" id="dstop">${ic('pause')} Parar</button>`;
   $('dstop').onclick=()=>{clearInterval(timer);rel();S2.phase='show';stopSpeak();showInfo()};
-  coach(`¡${it.name}! Preparate.`);beep(760);
+  coach('¡Preparate! Arrancamos.');beep(760);
   let last=performance.now();clearInterval(timer);
   timer=setInterval(()=>{const now=performance.now(),dt=now-last;last=now;S2.left-=dt;const tot=S2.phase==='ready'?3000:WORK,sec=Math.ceil(Math.max(0,S2.left)/1000);
    const ds=$('dsec');if(ds&&ds.textContent!=String(sec)){ds.textContent=sec;if(sec<=3&&sec>0)beep(760)}
@@ -1328,11 +1331,11 @@ function drill(){
    if(S2.phase==='work'){
     if(ex.sw&&!S2.said.sw&&S2.left<=WORK/2){S2.said.sw=1;S2.side=1;coach('¡Cambiá de pierna!');cue('¡Cambiá de pierna!','sw')}
     if(ex.game==='react'&&now>S2.next){const d=Math.random()<.5?-1:1;S2.calls++;S2.rxT=d*28;cue(d>0?'DERECHA →':'← IZQUIERDA',d>0?'r':'l');speak(d>0?'¡Derecha!':'¡Izquierda!');setTimeout(()=>S2.rxT=0,550);S2.next=now+1700+Math.random()*900}
-    if(!S2.said.h&&S2.left<=10000){S2.said.h=1;coach(pick(['¡Diez segundos más!','¡Ya casi!','¡Vamos que se termina!']))}
+    if(!S2.said.h&&S2.left<=10000){S2.said.h=1;coach('¡Diez segundos más!')}
    }
    if(S2.left<=0){if(S2.phase==='ready'){S2.phase='work';S2.left=WORK;S2.next=now+2000;$('dph').textContent='¡Ya!';whistleShort()}else{clearInterval(timer);rel();S2.phase='done';whistle();ask()}}},100)};
  const ask=()=>{let c=it.kind==='secs'?0:it.kind==='react'?S2.calls:0;
-  coach(it.kind==='secs'?'¿Cuántos segundos aguantaste?':it.kind==='react'?'¿Cuántas te salieron bien?':`¿Cuántos ${it.unit} hiciste?`,300);
+  coach('¡Tiempo! Anotá cuántos hiciste.',300);
   $('dp').innerHTML=`<div class="dph">¡Terminó!</div><h2>${it.kind==='secs'?'¿Cuántos segundos aguantaste?':it.kind==='react'?`¿Cuántas de las ${S2.calls} te salieron bien?`:'¿Cuántos hiciste?'}</h2>
    <div class="cnt"><button class="btn white round" id="m5" aria-label="Cinco menos">−5</button><button class="btn white round" id="m1" aria-label="Uno menos">−</button><b class="disp" id="cv">${c}</b><button class="btn white round" id="p1" aria-label="Uno más">+</button><button class="btn white round" id="p5" aria-label="Cinco más">+5</button></div>
    <p class="muted" style="margin:0">${esc(it.unit)}</p>${goalTxt}<button class="btn big" id="dsave">${ic('check')} Guardar</button>`;
@@ -1341,7 +1344,7 @@ function drill(){
   $('dsave').onclick=()=>saveScore(p,it,c)};
  $('back').onclick=()=>{clearInterval(timer);rel();go('map')};
  showInfo();
- if(!(p.seen||(p.seen={}))[it.id]){p.seen[it.id]=1;save();coach(`${it.name}. ${it.tip}`,500)}
+
 }
 /* ---------- cabeza: juegos por tiempo con niveles ---------- */
 let gTimers=[];const gClear=()=>{gTimers.forEach(t=>{clearInterval(t);clearTimeout(t)});gTimers=[]};
@@ -1355,7 +1358,7 @@ function game(){
  const end=()=>{gClear();saveScore(p,G,pts)};
  const HELP={color:G.o.crack?'Sale una palabra pintada: ¡tocá el color de la letra, no lo que dice!':'Tocá el color que aparece, lo más rápido que puedas.',pase:`Tu jugador tiene la pelota. Tocá al compañero libre: que ningún rival corte la línea del pase.${G.o.hide?' ¡Ojo! Los jugadores se esconden enseguida.':''}`,jugada:'Mirá el recorrido de la pelota y después repetilo tocando los cuadros.',peri:'Mirá siempre el número del centro. Cuando aparezca la pelota en un costado, tocá esa flecha.',contar:'Van a aparecer jugadores un ratito. ¿Cuántos tenían tu camiseta?'};
  const intro=()=>{$('gb').innerHTML=`<div class="gintro">${MICON[G.g](G).includes('<svg')?'':`<svg viewBox="0 0 100 100" class="gico">${MICON[G.g](G)}</svg>`}<p style="font-size:22px;max-width:560px;text-align:center;margin:0">${HELP[G.g]}</p><div class="gchips"><span>${starsTxt(2)} ${G.goal[0]}</span><span>${starsTxt(3)} ${G.goal[1]}</span></div><button class="btn big" id="gstart" style="max-width:420px">${ic('next')} ¡Empezar!</button></div>`;$('gstart').onclick=()=>{audioCtx();countdown(RUN[G.g])};
-  if(!(p.seen||(p.seen={}))[G.id]){p.seen[G.id]=1;save();coach(HELP[G.g],400)}};
+};
  const countdown=start=>{const b=$('gb');let n=3;b.innerHTML=`<div class="gcount" id="gc">3</div>`;beep(760);const t=setInterval(()=>{n--;if(n>0){$('gc').textContent=n;beep(760)}else{clearInterval(t);beep(1200,.2);start()}},800);gTimers.push(t)};
  const clock=(ms,onEnd)=>{const t0=performance.now();const t=setInterval(()=>{const l=Math.max(0,ms-(performance.now()-t0)),e=$('gtime');if(e)e.textContent=Math.ceil(l/1000);if(l<=0){clearInterval(t);onEnd()}},100);gTimers.push(t)};
  const kit=lookOf(p).kit,riv=kit.rival||(kit.k==='river'?'#1c2c5b':'#e1232f');
@@ -1438,7 +1441,7 @@ const hot=window.claude?.hot;
 const boot=d=>{if(d&&d.pid&&S.players.some(p=>p.id===d.pid)){V.pid=d.pid;if(d.tid&&TRICKS.some(t=>t.id===d.tid))V.tid=d.tid;V.view=['map','trick'].includes(d.view)?d.view:'map';if(V.view==='trick'&&!V.tid)V.view='map'}render()};
 hot?.snapshot?.(()=>({view:V.view,pid:V.pid,tid:V.tid}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={TRICKS,detectHits,summarize,frame,V,S,go};window.__DR=(u,id="carrera")=>DEFS+SIDE_BGS.barrio+drillFg(EX[id],u,lookOf(S.players[0]),"10",{rx:0});
+window.__T={vozTexts,vozKey,TRICKS,detectHits,summarize,frame,V,S,go};window.__DR=(u,id="carrera")=>DEFS+SIDE_BGS.barrio+drillFg(EX[id],u,lookOf(S.players[0]),"10",{rx:0});
 }
 </script>
 </body>
