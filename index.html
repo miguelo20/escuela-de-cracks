@@ -635,7 +635,7 @@ const drillSay=it=>`${it.name}. ${it.tip} En treinta segundos contá tus ${it.un
 const SETUP_SAY=['Escribí tu nombre','Tocá los números para elegir tu número de camiseta','Elegí tu camiseta','Elegí tu cancha'];
 /* frases grabadas: cada audio se llama voz/<clave>.mp3; si no está, habla la voz de la tablet */
 const vozKey=t=>{let h=5381;for(const c of t.trim().normalize('NFC'))h=((h*33)^c.codePointAt(0))>>>0;return h.toString(36)};
-const VOZ_OK=new Set([]);
+const VOZ_OK=new Set(['1k8noja','1q8w18','vadd3m']);
 let curClip=null;
 function vozTexts(){return[...TRICKS.map(trickSay),...XEX.map(drillSay),...SETUP_SAY,'¡Bienvenido a la cancha! ¡A jugar!','¡Bien ahí, crack! Acá está tu DT.',
  ...Object.values(DT).map(f=>f()),'¡Preparate! Arrancamos.','¡Cambiá de pierna!','¡Derecha!','¡Izquierda!','¡Diez segundos más!','¡Tiempo! Anotá cuántos hiciste.']}
