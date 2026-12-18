@@ -635,7 +635,7 @@ const drillSay=it=>`${it.name}. ${it.tip} En treinta segundos contá tus ${it.un
 const SETUP_SAY=['Escribí tu nombre','Tocá los números para elegir tu número de camiseta','Elegí tu camiseta','Elegí tu cancha'];
 /* frases grabadas: cada audio se llama voz/<clave>.mp3; si no está, habla la voz de la tablet */
 const vozKey=t=>{let h=5381;for(const c of t.trim().normalize('NFC'))h=((h*33)^c.codePointAt(0))>>>0;return h.toString(36)};
-const VOZ_OK=new Set(['11bgtve','12j1iwc','1888p0l','19tzvt','1k8noja','1kd1ozk','1khn84s','1nksyyh','1p71xjc','1pqwnqk','1q8w18','1rwlndo','1vahfco','1xfu7hy','3iuqhb','4k1mkj','4ob0o9','5z38dm','6kmrze','cgoe19','dn83h7','dtonmv','e7vfmn','exskqd','gm3291','gxk2xw','i6x2nu','iamri','jfq9w','k6nocn','lji4ak','lkl70i','lwbsoa','nyeak','ojmmq0','oncat3','pjhism','qxdd7','too55k','u5z5rh','vadd3m','yoadu3','zgg83z']);
+const VOZ_OK=new Set(['11bgtve','12j1iwc','16o2809','1888p0l','19tzvt','1db4df8','1k8noja','1kd1ozk','1khn84s','1nksyyh','1p71xjc','1pqwnqk','1q8w18','1rwlndo','1vahfco','1xfu7hy','3iuqhb','4k1mkj','4ob0o9','5z38dm','6kmrze','cgoe19','dn83h7','dtonmv','e7vfmn','exskqd','gm3291','gxk2xw','i6x2nu','iamri','jfq9w','k6nocn','lji4ak','lkl70i','lwbsoa','nyeak','ojmmq0','oncat3','pjhism','qxdd7','too55k','u5z5rh','vadd3m','yoadu3','zgg83z','zm6nlm']);
 let curClip=null;
 function vozTexts(){return[...TRICKS.map(trickSay),...XEX.map(drillSay),...SETUP_SAY,'¡Bienvenido a la cancha! ¡A jugar!','¡Bien ahí, crack! Acá está tu DT.',
  ...Object.values(DT).map(f=>f()),'¡Preparate! Arrancamos.','¡Cambiá de pierna!','¡Derecha!','¡Izquierda!','¡Diez segundos más!','¡Tiempo! Anotá cuántos hiciste.']}
